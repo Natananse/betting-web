@@ -1,0 +1,26 @@
+import dice from './dice.mjs'
+import mines from './mines.mjs'
+import crash from './crash.mjs'
+import plinko from './plinko.mjs'
+import keno from './keno.mjs'
+import slots from './slots.mjs'
+import roulette from './roulette.mjs'
+import blackjack from './blackjack.mjs'
+import limbo from './limbo.mjs'
+import hilo from './hilo.mjs'
+import wheel from './wheel.mjs'
+import coinflip from './coinflip.mjs'
+export const games = {
+  dice,
+  mines,
+  crash,
+  plinko,
+  keno,
+  slots,
+  roulette,
+  blackjack,
+  limbo,
+  hilo,
+  wheel,
+  coinflip,
+}

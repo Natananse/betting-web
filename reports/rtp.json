@@ -1,0 +1,137 @@
+{
+  "method": "Seeded xoshiro128**, production engines, five-standard-error acceptance threshold",
+  "reports": [
+    {
+      "game": "dice",
+      "rounds": 1000000,
+      "bet": 100,
+      "strategy": "Under, 49% win chance",
+      "expected": 0.99,
+      "observed": 0.9919679,
+      "standardError": 0.001010042977677884,
+      "stakeTotal": 100000000,
+      "payoutTotal": 99196790
+    },
+    {
+      "game": "mines",
+      "rounds": 1000000,
+      "bet": 100,
+      "strategy": "5 mines, reveal tiles 0 and 1, then collect",
+      "expected": 0.97,
+      "observed": 0.97076236,
+      "standardError": 0.0007378573983099787,
+      "stakeTotal": 100000000,
+      "payoutTotal": 97076236
+    },
+    {
+      "game": "crash",
+      "rounds": 1000000,
+      "bet": 100,
+      "strategy": "Auto cash-out at 2.00×",
+      "expected": 0.99,
+      "observed": 0.990118,
+      "standardError": 0.0009999516718218666,
+      "stakeTotal": 100000000,
+      "payoutTotal": 99011800
+    },
+    {
+      "game": "plinko",
+      "rounds": 1000000,
+      "bet": 100,
+      "strategy": "12 rows, medium risk",
+      "expected": 0.97,
+      "observed": 0.9710481,
+      "standardError": 0.001034328618052348,
+      "stakeTotal": 100000000,
+      "payoutTotal": 97104810
+    },
+    {
+      "game": "keno",
+      "rounds": 1000000,
+      "bet": 100,
+      "strategy": "6 fixed picks",
+      "expected": 0.97,
+      "observed": 0.96799379,
+      "standardError": 0.0020345266683728185,
+      "stakeTotal": 100000000,
+      "payoutTotal": 96799379
+    },
+    {
+      "game": "slots",
+      "rounds": 1000000,
+      "bet": 100,
+      "strategy": "20 lines, all awarded spins included",
+      "expected": 0.960143290655199,
+      "observed": 0.96008744,
+      "standardError": 0.001893742553674123,
+      "stakeTotal": 100000000,
+      "payoutTotal": 96008744
+    },
+    {
+      "game": "roulette",
+      "rounds": 1000000,
+      "bet": 100,
+      "strategy": "Red (single-zero wheel)",
+      "expected": 0.972972972972973,
+      "observed": 0.971708,
+      "standardError": 0.0009996002010421794,
+      "stakeTotal": 100000000,
+      "payoutTotal": 97170800
+    },
+    {
+      "game": "blackjack",
+      "rounds": 1000000,
+      "bet": 100,
+      "strategy": "Exact expected-value basic strategy, total stake includes doubles and splits",
+      "expected": 0.9949385890297355,
+      "observed": 0.9954159938962721,
+      "standardError": 0.001016161659666141,
+      "stakeTotal": 112718000,
+      "payoutTotal": 112201300
+    },
+    {
+      "game": "limbo",
+      "rounds": 1000000,
+      "bet": 100,
+      "strategy": "3.00× target",
+      "expected": 0.97,
+      "observed": 0.968853,
+      "standardError": 0.0014028131850948053,
+      "stakeTotal": 100000000,
+      "payoutTotal": 96885300
+    },
+    {
+      "game": "hilo",
+      "rounds": 1000000,
+      "bet": 100,
+      "strategy": "Guess the more likely direction once, then collect",
+      "expected": 0.97,
+      "observed": 0.96979781,
+      "standardError": 0.0006673610617873886,
+      "stakeTotal": 100000000,
+      "payoutTotal": 96979781
+    },
+    {
+      "game": "wheel",
+      "rounds": 1000000,
+      "bet": 100,
+      "strategy": "All wheel segments",
+      "expected": 0.97,
+      "observed": 0.9712236,
+      "standardError": 0.0011518850487970602,
+      "stakeTotal": 100000000,
+      "payoutTotal": 97122360
+    },
+    {
+      "game": "coinflip",
+      "rounds": 1000000,
+      "bet": 100,
+      "strategy": "Heads",
+      "expected": 0.97,
+      "observed": 0.97096418,
+      "standardError": 0.0009700000058025459,
+      "stakeTotal": 100000000,
+      "payoutTotal": 97096418
+    }
+  ]
+}

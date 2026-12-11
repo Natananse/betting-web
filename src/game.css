@@ -1,0 +1,326 @@
+.game-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px clamp(14px, 3vw, 42px) 48px;
+  color: #f8f8f9;
+  font:
+    500 15px/1.5 'DM Sans',
+    system-ui,
+    sans-serif;
+}
+.game-page button,
+.game-page select,
+.game-page input {
+  font: inherit;
+}
+.game-page button {
+  color: inherit;
+  cursor: pointer;
+}
+.game-page button:focus-visible,
+.game-page input:focus-visible,
+.game-page select:focus-visible {
+  outline: 2px solid #d5ff61;
+  outline-offset: 3px;
+}
+.game-bread,
+.game-bread button {
+  color: #9a9da7;
+  font-size: 13px;
+}
+.game-bread {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 22px;
+}
+.game-bread button {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+}
+.game-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+.game-title h1 {
+  font-size: clamp(32px, 5vw, 54px);
+  line-height: 1.05;
+  margin: 5px 0 12px;
+  letter-spacing: -0.045em;
+}
+.game-eyebrow {
+  color: #d1ff68;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+.sound-btn,
+.fair-toggle {
+  background: #191c23;
+  border: 1px solid #343842;
+  border-radius: 8px;
+  padding: 8px 13px;
+}
+.game-notice {
+  font-size: 13px;
+  color: #bac1ad;
+  margin: 0 0 16px;
+}
+.gaming-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(235px, 0.85fr);
+  background: #181a20;
+  border: 1px solid #32343d;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.game-board {
+  padding: clamp(16px, 3vw, 34px);
+  background: radial-gradient(ellipse at 40% 20%, #303b35 0, transparent 65%), #101613;
+  display: flex;
+  min-height: 370px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  min-width: 0;
+}
+.game-dice {
+  background: radial-gradient(ellipse at 40% 25%, #4b203b, transparent 70%), #1f1524;
+}
+.board-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #a5a7ad;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+.board-top > span:first-child {
+  font-size: 20px;
+  font-weight: 900;
+  color: white;
+  letter-spacing: -0.065em;
+}
+.board-top b {
+  color: #ceff65;
+}
+.game-stage {
+  margin: auto 0;
+  padding: 16px 0;
+  min-width: 0;
+}
+.board-result {
+  font-weight: 700;
+  font-size: 13px;
+  color: #d8e3c6;
+  margin-top: 15px;
+}
+.game-controls {
+  padding: clamp(17px, 2.5vw, 28px);
+  min-width: 0;
+  align-self: center;
+}
+.game-controls fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+.game-controls label,
+.game-proof label {
+  display: block;
+  font-size: 13px;
+  color: #c8cbd2;
+  font-weight: 650;
+  margin: 0 0 12px;
+}
+.game-controls input,
+.game-proof input,
+.game-controls select {
+  display: block;
+  margin: 5px 0;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 7px;
+  border: 1px solid #3c404b;
+  background: #101217;
+  padding: 9px 10px;
+  color: #fff;
+}
+.game-controls input[type='range'] {
+  accent-color: #d0ff69;
+  padding: 0;
+  cursor: pointer;
+}
+.game-controls output {
+  color: #d7ff71;
+  font-variant-numeric: tabular-nums;
+}
+.quick-bets,
+.keno-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin: -2px 0 16px;
+}
+.quick-bets button,
+.keno-grid button {
+  border: 1px solid #393d48;
+  background: #24262e;
+  border-radius: 6px;
+  font-size: 12px;
+  min-height: 32px;
+}
+.quick-bets button[aria-pressed='true'],
+.keno-grid button[aria-pressed='true'] {
+  color: #d3ff6d;
+  border-color: #91a948;
+  background: #303925;
+}
+.keno-grid {
+  grid-template-columns: repeat(8, 1fr);
+  margin: 6px 0;
+  gap: 3px;
+}
+.game-page .game-play {
+  background: #d4ff6d;
+  color: #18220c;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 800;
+  width: 100%;
+  padding: 12px;
+  margin: 4px 0;
+}
+.game-page button:disabled {
+  cursor: default;
+}
+.game-play:disabled,
+.game-controls fieldset:disabled {
+  opacity: 0.55;
+}
+.game-controls small {
+  display: inline-block;
+  color: #d3e6b4;
+  margin-top: 10px;
+  font-weight: 650;
+}
+.game-controls p {
+  margin: 5px 0;
+  font-size: 13px;
+  color: #b4b6c0;
+}
+.game-error {
+  color: #ffb1b2;
+  font-size: 13px;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.fair-toggle {
+  margin: 16px 0;
+  font-size: 13px !important;
+}
+.game-proof {
+  max-width: 700px;
+}
+.game-proof code {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+}
+.game-page h2 {
+  font-size: 22px;
+  margin: 20px 0 12px;
+}
+.game-history {
+  border: 1px solid #30343d;
+  border-radius: 10px;
+  padding: 12px 15px;
+  color: #aeb2c0;
+  font-size: 13px;
+}
+.game-history > div {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr 0.65fr;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+}
+.game-history > div + div {
+  border-top: 1px solid #2b2e36;
+}
+.game-history b {
+  color: #d1f0a7;
+}
+.game-history button {
+  justify-self: end;
+  border: 0;
+  background: none;
+  padding: 5px;
+  font-size: 13px;
+}
+.roll-number {
+  text-align: center;
+  display: grid;
+  gap: 5px;
+}
+.roll-number small {
+  color: #e4bdcf;
+  font-weight: 700;
+}
+.roll-number strong {
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  font-size: clamp(60px, 8vw, 100px);
+  letter-spacing: -0.07em;
+}
+.roll-meter {
+  height: 8px;
+  position: relative;
+  background: linear-gradient(90deg, var(--left) 0 var(--target), var(--right) var(--target) 100%);
+  border-radius: 6px;
+  margin: 36px 4px 12px;
+}
+.roll-meter i {
+  position: absolute;
+  left: var(--pos);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 16px;
+  height: 16px;
+  background: #f9fff1;
+  border-radius: 100%;
+  box-shadow: 0 0 0 4px #ffffff20;
+}
+.roll-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #b7b6be;
+}
+@media (max-width: 740px) {
+  .gaming-table {
+    grid-template-columns: 1fr;
+  }
+  .game-board {
+    min-height: 280px;
+  }
+  .game-page {
+    padding: 15px 12px 85px;
+  }
+  .game-controls {
+    padding: 17px;
+  }
+  .game-title h1 {
+    margin-bottom: 10px;
+  }
+  .game-bread {
+    margin-bottom: 13px;
+  }
+  .roll-number strong {
+    font-size: 64px;
+  }
+}
