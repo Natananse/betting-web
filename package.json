@@ -1,0 +1,28 @@
+{
+  "name": "eat-bet",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env scripts/dev.mjs",
+    "server": "node --env-file-if-exists=.env server/main.mjs",
+    "build": "tsc --noEmit && vite build",
+    "start": "NODE_ENV=production node --env-file-if-exists=.env server/main.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:rtp": "node scripts/rtp.mjs",
+    "test:browser": "npm run build && node --test tests/browser/*.test.mjs"
+  },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "express": "^5.3.0",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}
