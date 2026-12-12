@@ -10,7 +10,7 @@ import { verifyReplay } from '../../server/fairness.mjs'
 test(
   'Bilingual lobby, bonus, verification, account upgrade, administration and offline shell',
   { timeout: 60000 },
-  async () => {
+  async (t) => {
     let delivered = ''
     const service = createApp({
       accountOptions: {
@@ -37,7 +37,7 @@ test(
       const errors = []
       page.on('pageerror', (error) => errors.push(error.message))
       await page.goto(url)
-      await page.locator('.hero').waitFor()
+      await page.getByRole('heading', { name: 'RECENT BIG WINS' }).waitFor()
       await page.evaluate(() => navigator.serviceWorker.ready)
       await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
       const gameAssets = await page.evaluate(() =>
@@ -47,18 +47,64 @@ test(
           .filter((n) => /\/assets\/(game|dice|slots|crash)-/.test(n)),
       )
       assert.equal(gameAssets.length, 0)
+      await t.test('search and category filters distinguish previews from playable originals', async () => {
+        const shelves = page.locator('#lobby-shelves')
+        const categories = page.locator('.category-track')
+        const search = page.getByRole('searchbox', { name: 'Find a Game' })
+        await shelves.locator('[data-view-all="hot"]').click()
+        assert.equal(await categories.getByRole('button', { name: 'Hot', pressed: true }).count(), 1)
+        await search.fill('road')
+        const captions = await shelves.locator('.shelf-caption').allTextContents()
+        assert.deepEqual(captions.sort(), ['Chicken Road 2', 'Fish Road'])
+        await search.fill('Aviator')
+        await shelves.getByRole('heading', { name: 'No games found' }).waitFor()
+        await shelves.getByRole('button', { name: 'Clear filters' }).click()
+        await search.fill('Aviator')
+        await shelves.getByRole('button', { name: 'Aviator', exact: true }).click()
+        const modal = page.locator('#modal')
+        await modal.getByRole('heading', { name: 'Aviator' }).waitFor()
+        assert.match(await modal.innerText(), /preview/i)
+        assert.equal(await modal.locator('[data-start]').count(), 0)
+        await page.keyboard.press('Escape')
+        await modal.waitFor({ state: 'hidden' })
+        const flight = shelves.getByRole('link', { name: 'Highland Flight' })
+        assert.equal(await flight.getAttribute('href'), '#/game/crash')
+        await categories.getByRole('button', { name: 'Originals' }).click()
+        assert.equal(await shelves.locator('[data-local-game]').count(), 12)
+        assert.equal(await search.inputValue(), '')
+        await categories.getByRole('button', { name: 'Lobby' }).click()
+      })
+      await t.test('menu is keyboard accessible and the coupon opens its promotion', async () => {
+        const menu = page.getByRole('button', { name: 'Menu', exact: true })
+        await menu.focus()
+        await page.keyboard.press('Enter')
+        const drawer = page.getByRole('dialog', { name: 'Menu', exact: true })
+        await drawer.getByRole('link', { name: 'My wallet' }).waitFor()
+        await page.keyboard.press('Tab')
+        assert.ok(await drawer.evaluate(el => el.contains(document.activeElement)))
+        await page.keyboard.press('Escape')
+        await drawer.waitFor({ state: 'hidden' })
+        assert.ok(await menu.evaluate(el => el === document.activeElement))
+        await page.locator('[data-promo="coupon"]').click()
+        const modal = page.locator('#modal')
+        await modal.getByRole('heading', { name: 'COUPON' }).waitFor()
+        await modal.getByRole('button', { name: 'Daily bonus' }).waitFor()
+        await page.keyboard.press('Escape')
+        await modal.waitFor({ state: 'hidden' })
+      })
       await page.locator('[data-act="age"]:visible').first().click()
       await page.locator('[data-act="agree"]').click()
       await page.waitForFunction(
-        () => !document.querySelector('dialog').open && localStorage.getItem('eat.age') === '18+',
+        () => !document.querySelector('#modal').open && localStorage.getItem('eat.age') === '18+',
       )
       await page.locator('[data-act="lang"]:visible').click()
       await page.locator('[data-language="am"]').click()
       await page.waitForFunction(() => document.documentElement.lang === 'am')
-      assert.match(await page.locator('.hero h1').innerText(), /[\u1200-\u137f]/u)
+      assert.match(await page.locator('#wins-title').innerText(), /[\u1200-\u137f]/u)
       await page.locator('[data-act="lang"]:visible').click()
       await page.locator('[data-language="en"]').click()
       await page.locator('[data-fav="dice"]').click()
+      await page.locator('[data-fav="dice"][aria-pressed="true"]').waitFor()
       await page.goto(url + '/#/favorites')
       await page.locator('.game-card a[href="#/game/dice"]').first().waitFor()
       await page.goto(url + '/#/wallet')
@@ -107,8 +153,8 @@ test(
       await page.goto(url + '/#/lobby')
       await context.setOffline(true)
       await page.reload()
-      await page.locator('.hero').waitFor()
-      assert.equal(await page.locator('.game-card').count(), 12)
+      await page.locator('#wins-title').waitFor()
+      assert.equal(await page.locator('[data-local-game]').count(), 12)
       assert.ok(await page.locator('.offline').isVisible())
       await page.goto(url + '/#/game/dice')
       assert.equal(await page.locator('[data-start]:enabled').count(), 0)

@@ -14,7 +14,7 @@ self.addEventListener('install', (event) =>
           ...bundle,
           '/icon.svg',
           '/manifest.webmanifest',
-          '/art/highland-flight-hero.webp',
+          '/fonts/jost.woff2',
           '/art/covers/crash.webp',
           '/fonts/dm-sans.woff2',
           '/fonts/barlow-condensed-800-italic.woff2',
@@ -61,7 +61,7 @@ self.addEventListener('fetch', (event) => {
     )
     return
   }
-  if (!/^\/(assets|art|fonts)\//.test(url.pathname)) return
+  if (!/^\/(assets|art|fonts|lobby)\//.test(url.pathname)) return
   event.respondWith(
     (async () => {
       const hit = await caches.match(request)

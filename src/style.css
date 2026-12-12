@@ -1530,3 +1530,33 @@ html[lang='am'] .nav-item {
     scroll-behavior: auto !important;
   }
 }
+
+body:has(.lobby-shell) #modal {
+  font-family: Jost, 'Noto Sans Ethiopic', sans-serif;
+  background: #141414;
+  color: #fff;
+  border: 1px solid #505050;
+  border-radius: 4px;
+}
+body:has(.lobby-shell) #modal p {
+  color: #bdbdbd;
+}
+body:has(.lobby-shell) #modal .primary {
+  background: #33ee8e;
+  color: #06180e;
+  border-radius: 2px;
+}
+.lobby-dialog-cover,
+.lobby-dialog-promo {
+  display: block;
+  object-fit: contain;
+}
+.lobby-dialog-cover {
+  width: min(150px, 48%);
+  height: auto;
+  aspect-ratio: 1;
+}
+.lobby-dialog-promo {
+  width: 70px;
+  height: 62px;
+}

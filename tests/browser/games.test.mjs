@@ -77,9 +77,10 @@ test(
         page.on('pageerror', (error) => errors.push(error.message))
         page.setDefaultTimeout(9000)
         await page.goto(origin)
-        await page.locator('[data-act="age"]').first().click()
-        await page.locator('[data-act="agree"]').click()
-        await page.waitForFunction(() => !document.querySelector('dialog')?.open)
+        await page.locator('[data-view-all="originals"]').click()
+        await page.getByRole('link', { name: 'Neon Dice', exact: true }).click()
+        await page.locator('#modal [data-act="agree"]').click()
+        await page.locator('.game-dice').waitFor()
         for (const game of games) {
           await t.test(name + ' ' + game, async () => {
             await page.goto(origin + '/#/game/' + game)

@@ -22,6 +22,10 @@ npm start
 
 Production installs require HTTPS for secure session cookies, PWA installation, service workers and Web Crypto. Localhost is a browser secure context. Set `PORT`, `HOST` and `EAT_DB` to override the listener or database location. The default SQLite file is `data/eat-bet.sqlite`. Keep that directory on a persistent volume accessible only to the service account. Run a single Node instance behind a same-origin HTTPS proxy with WebSocket upgrades enabled. The default rate limiter uses the connection IP. Preserve the original Host header on the proxy. Use the SQLite backup API or a consistent SQLite backup when copying a running database.
 
+## Lobby catalog
+
+The lobby uses a local preview catalog in `src/lobby-catalog.ts`. It defines the game titles, cover images, shelf order, categories, and sample wins. The 12 eat.bet originals have playable local routes. Provider titles open a preview while their catalog and launch API are pending.
+
 ## Accounts and administration
 
 Guest play works immediately. To exercise phone or email sign-in locally, copy `.env.example` to `.env`, enable `EAT_DEV_OTP=1` and restart the development server on localhost. The account form shows the local test code. Production delivery requires an adapter.

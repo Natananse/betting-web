@@ -1,4 +1,5 @@
 import './style.css'
+import { mountLobby } from './lobby'
 import { brandIcon, coin, icon } from './icons'
 import { games, byId, originals } from './catalog'
 import {
@@ -23,12 +24,11 @@ const dialog = document.querySelector<HTMLDialogElement>('#modal')!
 const libs = ['lobby', 'favorites', 'recent']
 let filter = 'all',
   query = '',
-  feature = 0,
   menu = false,
   renderId = 0,
   ageNext: (() => Promise<void> | void) | null = null
 let gameCleanup: (() => void) | void
-const features = ['crash', 'mines', 'dice']
+let lobby: ReturnType<typeof mountLobby> | undefined
 const filterIcons: Record<string, string> = {
   all: 'grid',
   originals: 'gem',
@@ -177,50 +177,6 @@ function shell() {
     nav
   updateBalance()
 }
-function banner() {
-  const d = D(),
-    id = features[feature],
-    g = byId(id)!
-  const name = state.lang === 'am' ? g.am : g.name
-  return (
-    '<section class="hero hero-' +
-    id +
-    '" aria-label="' +
-    esc(name) +
-    '" style="--hero:url(/art/' +
-    (id === 'crash' ? 'highland-flight-hero' : id) +
-    '.webp)"><div class="hero-inner"><div class="feature-tag">' +
-    icon('star', 12) +
-    ' ' +
-    (id === 'crash' ? d.featuredCrash : d.featured) +
-    '</div><h1>' +
-    esc(name) +
-    '</h1><p>' +
-    { crash: d.crashText, mines: d.minesText, dice: d.diceText }[id] +
-    '</p><button class="play-btn" data-link="game/' +
-    id +
-    '">' +
-    icon('play', 15) +
-    ' ' +
-    d.playNow +
-    '</button></div><div class="hero-pages">' +
-    features
-      .map(
-        (k, i) =>
-          '<button data-slide="' +
-          i +
-          '" class="' +
-          (i === feature ? 'selected' : '') +
-          '" aria-label="' +
-          esc(gameName(k)) +
-          '" aria-pressed="' +
-          (i === feature) +
-          '"></button>',
-      )
-      .join('') +
-    '</div></section>'
-  )
-}
 function ageStrip() {
   const d = D()
   return state.age
@@ -237,8 +193,7 @@ function ageStrip() {
 }
 function library() {
   const d = D(),
-    p = route().split('/')[0],
-    isLobby = p === 'lobby'
+    p = route().split('/')[0]
   const subset =
     p === 'favorites'
       ? games.filter((g) => state.favorites.has(g.id))
@@ -260,7 +215,7 @@ function library() {
     '<section class="library"><div class="section-head"><div class="section-name"><span class="section-icon">' +
     icon(p === 'favorites' ? 'heart' : p === 'recent' ? 'clock' : 'grid', 21) +
     '</span><h2>' +
-    (isLobby ? d.library : nameOf(p)) +
+    nameOf(p) +
     '</h2></div><span class="count">' +
     result.length +
     ' ' +
@@ -344,6 +299,7 @@ function library() {
 function drawLib() {
   const el = document.getElementById('library-slot')
   if (el) el.innerHTML = library()
+  lobby?.refreshSession()
 }
 function showDialog(html: string) {
   dialog.innerHTML =
@@ -353,6 +309,11 @@ function showDialog(html: string) {
     icon('close', 18) +
     '</button>' +
     html
+  const title = dialog.querySelector('h2')
+  if (title) {
+    title.id = 'modal-title'
+    dialog.setAttribute('aria-labelledby', title.id)
+  }
   if (!dialog.open) dialog.showModal()
 }
 function askAge(next?: () => Promise<void> | void) {
@@ -389,6 +350,14 @@ async function render() {
     gameCleanup = undefined
   }
   menu = false
+  lobby?.destroy()
+  lobby = undefined
+  if (route() === 'lobby') {
+    document.title = 'eat.bet · ' + D().lobby
+    lobby = mountLobby(app, { initialQuery: query, showDialog })
+    query = ''
+    return
+  }
   shell()
   const content = document.querySelector<HTMLElement>('#content')!,
     p = route(),
@@ -397,7 +366,7 @@ async function render() {
   document.title = 'eat.bet · ' + (path === 'game' ? gameName(id) : nameOf(path))
   if (libs.includes(path)) {
     content.innerHTML =
-      (path === 'lobby' ? banner() : '') + ageStrip() + '<div id="library-slot">' + library() + '</div>'
+      ageStrip() + '<div id="library-slot">' + library() + '</div>'
     return
   }
   if (!state.ready) {
@@ -581,7 +550,7 @@ async function action(a: string, el: HTMLElement) {
 }
 document.addEventListener('click', async (ev) => {
   const el = (ev.target as HTMLElement)?.closest<HTMLElement>(
-    '[data-act],[data-link],[data-slide],[data-filter],[data-fav],[data-language]',
+    '[data-act],[data-link],[data-filter],[data-fav],[data-language]',
   )
   if (!el) return
   try {
@@ -591,12 +560,6 @@ document.addEventListener('click', async (ev) => {
     }
     if (el.dataset.link) {
       changeRoute(el.dataset.link)
-      return
-    }
-    if (el.dataset.slide !== undefined) {
-      feature = Number(el.dataset.slide)
-      document.querySelector('.hero')!.outerHTML = banner()
-      document.querySelector<HTMLButtonElement>(`[data-slide="${feature}"]`)?.focus({ preventScroll: true })
       return
     }
     if (el.dataset.filter) {
@@ -639,9 +602,9 @@ document.addEventListener('input', (ev) => {
   if (!libs.includes(route().split('/')[0])) {
     navigate('lobby')
     setTimeout(() => {
-      const input = document.querySelector<HTMLInputElement>('#search')
+      const input = document.querySelector<HTMLInputElement>('#lobby-search')
       input?.focus()
-      input?.setSelectionRange(query.length, query.length)
+      input?.setSelectionRange(input.value.length, input.value.length)
     }, 0)
   } else drawLib()
 })
@@ -652,7 +615,7 @@ document.addEventListener('keydown', (ev) => {
     !['INPUT', 'TEXTAREA', 'SELECT'].includes((ev.target as HTMLElement).tagName)
   ) {
     ev.preventDefault()
-    document.querySelector<HTMLInputElement>('#search')?.focus()
+    document.querySelector<HTMLInputElement>('#lobby-search, #search')?.focus()
   }
   if (ev.key === 'Escape' && menu) void action('menu', document.body)
 })
@@ -694,6 +657,9 @@ document.addEventListener('visibilitychange', () => {
 })
 document.documentElement.lang = state.lang
 void render()
-void hydrate().then(() => render())
+void hydrate().then(() => {
+  if (lobby) lobby.refreshSession()
+  else void render()
+})
 if (import.meta.env.PROD && 'serviceWorker' in navigator)
   void navigator.serviceWorker.register('/sw.js').catch(() => {})

@@ -22,7 +22,7 @@ test('lobby thumbnails, gallery posters and the collection download resolve in p
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 })
     page.setDefaultTimeout(7500)
     await page.goto(origin, { waitUntil: 'networkidle' })
-    const thumbnails = await page.locator('.game-card img').evaluateAll(async (images) =>
+    const thumbnails = await page.locator('[data-local-game] img').evaluateAll(async (images) =>
       Promise.all(images.map(async (img) => {
         img.loading = 'eager'
         await img.decode()
