@@ -4,7 +4,13 @@ All stakes and payouts use whole play coins. RTP is the long-run ratio of total 
 
 ## Run a game and its tests
 
-Start the platform with `npm install` and `npm run dev`. Select a game from the lobby. Each game's authoritative implementation lives in `server/games/`. Its mechanical rule tests live in `tests/<game>.test.mjs`. For example, `node --test tests/mines.test.mjs` runs the Mines rule tests, and `npm run test:rtp -- mines` runs one million independent Mines rounds. Use `npm test` to run every suite, including the twelve million-round tests. `npm run test:rtp -- --output=reports/rtp.json` regenerates the admin report from the current code.
+Start the platform with `npm install` and `npm run dev`. Select a game from the lobby. The individual games live in `server/games/`. Their mechanical rule tests live in `tests/<game>.test.mjs`. For example, `node --test tests/mines.test.mjs` runs the Mines rule tests, and `npm run test:rtp -- mines` runs one million independent Mines rounds. Use `npm test` to run every server suite, including the twelve million-round tests. `npm run test:rtp -- --output=reports/rtp.json` regenerates the admin report from the current code.
+
+## Skybound shared flights
+
+[Skybound](../server/skybound.mjs) uses the Crash multiplier and payout thresholds below. Everyone in the room shares a result. The 99% theoretical return for a fixed auto target follows from the chance of reaching a target `x` being approximately `0.99 / x`. Each of the two slots settles independently against that same result. The [room tests](../tests/skybound.test.mjs) use known seeds and a controlled clock. Skybound runs separately from the individual-game simulations.
+
+The server commits to each flight before accepting bets and releases its seed only after the flight ends. Compare the SHA-256 of the raw seed bytes with the published commitment. Compute HMAC-SHA256 with the raw seed as key and the UTF-8 encoding of `JSON.stringify(["eat.bet/v1","skybound","room",flightId,0])` as message, using a numeric flight ID. Read the first four bytes as an unsigned big-endian integer and divide by 2³² to get `u`. The result in hundredths is `max(100, min(100000, floor(99 / (1 − u))))`. A result of 100 ends immediately. Fractional payouts use a separate rounding draw with the bet ID in place of `"room"`. The browser checks the flight result and any saved commitment. This check does not establish when the server received a manual cash-out.
 
 ## Simulation method
 

@@ -24,7 +24,15 @@ Production installs require HTTPS for secure session cookies, PWA installation, 
 
 ## Lobby catalog
 
-The lobby uses a local preview catalog in `src/lobby-catalog.ts`. It defines the game titles, cover images, shelf order, categories, and sample wins. The 12 eat.bet originals have playable local routes. Provider titles open a preview while their catalog and launch API are pending.
+The lobby uses a local preview catalog in `src/lobby-catalog.ts`. It defines the game titles, cover images, shelf order, categories, and sample wins. The 13 eat.bet originals have playable local routes. Provider titles open a preview while their catalog and launch API are pending.
+
+### Skybound
+
+Open [Skybound](http://localhost:5173/#/game/skybound) from Hot or Crash Games. This original shared flight uses free play coins. The Aviator provider preview links to it. Two different browser profiles can watch the same round with separate wallets.
+
+Each flight takes bets for eight seconds. Place up to two bets, with an optional auto cash-out on each. The wallet reserves the coins immediately. Cancel a bet before takeoff for a full refund. Once airborne, collect before the flight ends. A new bet during a flight reserves a place on the next flight. The server uses the time it receives a cash-out, so network delays matter. Automatic targets still work while disconnected. After each result there is a three-second pause.
+
+Select **Fairness** for the current and next commitments. Click a recent multiplier, a flight number in **My bets**, or a flight in your wallet to check its result once the flight ends. See [the shared flight rules](docs/game-math.md#skybound-shared-flights) and [Skybound artwork](artwork/skybound.md).
 
 ## Accounts and administration
 
@@ -49,6 +57,7 @@ The Node server uses Express, WebSockets, Node crypto and SQLite in WAL mode. Mu
 | fairness_commits | Secret seed, SHA-256 commitment, monotonic nonce, owner and consumption flag. One outstanding commitment per user |
 | rounds | User, game, bet, total stake, options, commitment, client seed, private and public states, RNG cursor, version, payout and settlement timestamps |
 | requests, actions | Request fingerprints and authenticated action transcripts. Unique request IDs and round versions prevent repeated charges or settlements |
+| skybound_flights, skybound_bets, skybound_requests | Shared schedule, committed outcome, two reserved bets per player per flight, settlements and idempotent actions |
 | favorites, play_sessions | Saved games and daily active time across sessions |
 | admin_audit | Append-only actor, target, reason, amount, key and timestamp for administrative changes |
 
@@ -74,12 +83,17 @@ All API routes use the `/api` prefix. Send JSON for writes. Browser authenticati
 | GET | /admin/users, /admin/stats, /admin/rtp | User search, observed game totals and simulation reports |
 | POST | /admin/users/:id/adjust, /admin/users/:id/ban | Audited adjustment or restriction |
 | WebSocket | /ws/crash | Authenticated same-origin multiplier and settlement stream |
+| GET, POST | /skybound | Read the current shared flight or place, cancel or collect a bet |
+| GET | /skybound/:flightId | Read the seed, commitment and final multiplier after the flight ends |
+| WebSocket | /ws/skybound | Authenticated room snapshots on changes and smaller time, multiplier and balance updates in between |
 
-A wager posts `{game,bet,options,clientSeed,commitId,requestId}`. A game action posts `{version,action,requestId}`. Retry an interrupted request with the same body and request ID. A changed body with a reused ID, a consumed commitment, and a stale action version return a conflict. Valid stakes range from 1 to 10,000 whole coins. Blackjack takes even stakes for exact 3:2 payouts.
+The shared game accepts `{type:"bet",flightId,slot,bet,autoCashout,requestId}` at `/api/skybound`. Use slot 1 or 2, with a numeric target or null. For `cancel` or `cashout`, send `{type,flightId,slot,betId,requestId}`. The response includes the user's bets under `mine`, their latest 20 settlements under `history`, and up to 50 current public bets. An identical retry returns current state without applying the action again.
+
+For the 12 individual games a wager posts `{game,bet,options,clientSeed,commitId,requestId}`. A game action posts `{version,action,requestId}`. Retry an interrupted request with the same body and request ID. A changed body with a reused ID, a consumed commitment, and a stale action version return a conflict. Valid stakes range from 1 to 10,000 whole coins. Blackjack takes even stakes for exact 3:2 payouts.
 
 ### Fairness
 
-Before the wager, the server generates 32 random bytes and publishes the SHA-256 hash of those bytes. The client supplies its own seed. Each game uses an independent commitment. For each block number starting at zero, compute HMAC-SHA256 with the raw seed bytes as the key and the UTF-8 encoding of the following compact JSON array as the message.
+Before the wager, the server generates 32 random bytes and publishes the SHA-256 hash of those bytes. In the individual games the client supplies its own seed. Each game uses an independent commitment. For each block number starting at zero, compute HMAC-SHA256 with the raw seed bytes as the key and the UTF-8 encoding of the following compact JSON array as the message.
 
 ```js
 JSON.stringify(["eat.bet/v1", gameId, clientSeed, nonce, blockNumber])
@@ -96,10 +110,11 @@ node scripts/verify.mjs proof.json YOUR_SAVED_COMMITMENT
 
 ## Games and tests
 
-From a running lobby, open a card or visit `http://localhost:5173/#/game/<id>`. Each row links the authoritative game code and mechanical tests. Run `node --test tests/<id>.test.mjs` for a rule suite and `npm run test:rtp -- <id>` for its million-round simulation.
+From a running lobby, open a card or visit `http://localhost:5173/#/game/<id>`. Each row links the authoritative game code and mechanical tests. Run `node --test tests/<id>.test.mjs` for a rule suite. The twelve individual engines also support `npm run test:rtp -- <id>` for a million-round simulation.
 
 | Game ID | Source | Tests |
 | --- | --- | --- |
+| skybound | [Skybound](server/skybound.mjs) | [Shared flights, cash-outs, retries and recovery](tests/skybound.test.mjs) |
 | dice | [Dice](server/games/dice.mjs) | [Thresholds and payout](tests/dice.test.mjs) |
 | mines | [Mines](server/games/mines.mjs) | [Tile reveals and collection](tests/mines.test.mjs) |
 | crash | [Crash](server/games/crash.mjs) | [Multiplier and settlement timing](tests/crash.test.mjs) |
@@ -131,6 +146,7 @@ server/
   wallet.mjs           Database, wallet, atomic ledger postings
   fairness.mjs         Seed commitments, HMAC word stream, replay
   rounds.mjs           Round lifecycle, transcripts, idempotency
+  skybound.mjs         Shared flight clock, room state and reservations
   games/               Twelve authoritative engines and public rules
   app.mjs, main.mjs    HTTP routes, Crash WebSocket and process entry point
 src/
@@ -138,6 +154,7 @@ src/
   panels.ts            Account, wallet, fairness, responsible play and admin screens
   i18n/                Language dictionaries
   game.ts, games/      Lazy game shell and individual renderers
+  skybound/            Shared flight client, animation, tickets and flight verification
 public/                Offline shell worker, manifest, local artwork and fonts
 scripts/               Development process, proof replay and RTP simulations
 tests/                 Rule, integration, fairness and statistical suites
