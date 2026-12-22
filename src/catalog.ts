@@ -8,6 +8,14 @@ export type Game = {
 }
 export const games: Game[] = [
   {
+    id: 'skybound',
+    name: 'Skybound',
+    am: 'ስካይባውንድ',
+    type: 'instant',
+    colour: '#284ba0',
+    searchTerms: ['aviator', 'airplane', 'live crash', 'አቪዬተር', 'አውሮፕላን', 'ክራሽ'],
+  },
+  {
     id: 'crash',
     name: 'Highland Flight',
     am: 'የደጋ በረራ',
@@ -30,6 +38,7 @@ export const games: Game[] = [
 export const byId = (id: string) => games.find((g) => g.id === id)
 
 export const originals = new Set([
+  'skybound',
   'mines',
   'dice',
   'plinko',

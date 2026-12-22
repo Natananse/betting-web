@@ -102,6 +102,12 @@ export const mountPanel: Mount = async (content, path, id, render) => {
     } else toast((e as Error).message)
   }
   const feedback = '<div class="feedback" data-feedback role="status"></div>'
+  function proofLink(row: Row) {
+    const shared = row.game === 'skybound'
+    const key = shared ? 'skybound-' + row.flightId : row.id
+    const label = shared ? t('Flight', 'በረራ') + ' #' + esc(row.flightId) : d.check
+    return '<a href="#/verify/' + encodeURIComponent(key) + '">' + label + ' ↗</a>'
+  }
   function tabs(items: [string, string][], value: string) {
     return (
       '<div class="tool-tabs">' +
@@ -150,9 +156,7 @@ export const mountPanel: Mount = async (content, path, id, render) => {
                 format(r.stake),
                 format(r.payout),
                 fmtDate(r.createdAt),
-                r.status === 'settled'
-                  ? '<a href="#/verify/' + encodeURIComponent(r.id) + '">' + d.check + ' ↗</a>'
-                  : '—',
+                r.status === 'settled' ? proofLink(r) : '—',
               ]),
             )
           : '<p>' + d.noHistory + '</p>',
@@ -353,11 +357,29 @@ export const mountPanel: Mount = async (content, path, id, render) => {
                 recent.map((r) => [
                   esc(game(r.game)),
                   fmtDate(r.createdAt),
-                  '<a href="#/verify/' + encodeURIComponent(r.id) + '">' + d.check + ' ↗</a>',
+                  proofLink(r),
                 ]),
               ),
             )
           : '')
+      return
+    }
+    if (/^skybound-\d+$/.test(roundId)) {
+      const { verifyFlight } = await import('./skybound/room')
+      const result = await api('/skybound/' + roundId.slice('skybound-'.length))
+      const saved = localStorage.getItem('eat.commit.' + roundId)
+      const valid = await verifyFlight(result, saved ?? result.hash)
+      body.innerHTML = section(
+        valid ? '<span class="valid">' + icon('shield') + ' ' + d.verified + '</span>' : d.failed,
+        info([
+          [d.game, game('skybound')],
+          [d.round, roundId],
+          [d.result, result.bust.toFixed(2) + '×'],
+          [d.hash, result.hash],
+          [d.seed, result.seed],
+          [t('Local commitment', 'የአካባቢ የቅድሚያ ሃሽ'), saved ?? t('Unavailable on this device', 'በዚህ መሣሪያ ላይ አልተገኘም')],
+        ]) + '<a href="#/game/skybound" class="sub-btn">' + game('skybound') + ' ↗</a>',
+      )
       return
     }
     const v = await api('/rounds/' + encodeURIComponent(roundId) + '/verify')

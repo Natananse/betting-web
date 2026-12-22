@@ -361,7 +361,8 @@ async function render() {
   shell()
   const content = document.querySelector<HTMLElement>('#content')!,
     p = route(),
-    [path, id] = p.split('/'),
+    [path, slug] = p.split('/'),
+    id = path === 'game' && slug === 'aviator' ? 'skybound' : slug,
     d = D()
   document.title = 'eat.bet · ' + (path === 'game' ? gameName(id) : nameOf(path))
   if (libs.includes(path)) {
@@ -398,6 +399,11 @@ async function render() {
     setRecent(id)
     content.innerHTML = '<div class="panel muted">' + d.loading + '</div>'
     try {
+      if (id === 'skybound') {
+        const { mountSkybound } = await import('./skybound')
+        if (renderId === token) gameCleanup = mountSkybound(app, clockURL('/ws/skybound'), showDialog)
+        return
+      }
       const m = await import('./game')
       if (renderId !== token) return
       const cleanup = await m.mountGame(content, id, {

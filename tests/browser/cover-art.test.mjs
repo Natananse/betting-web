@@ -30,7 +30,7 @@ test('lobby thumbnails, gallery posters and the collection download resolve in p
       })),
     )
     const playable = catalog.filter((cover) => cover.game)
-    assert.deepEqual(thumbnails.sort(), playable.map((cover) => '/art/thumbs/' + cover.id + '.webp').sort())
+    assert.deepEqual([...new Set(thumbnails)].sort(), playable.map((cover) => '/art/thumbs/' + cover.id + '.webp').sort())
 
     await page.locator('.cover-art-link').click()
     const posters = page.locator('.poster')
