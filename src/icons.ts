@@ -1,4 +1,7 @@
 const paths: Record<string, string> = {
+  audio: '<path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+  mute: '<path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/>',
+  history: '<path d="M3 4v5h5M3.5 9a9 9 0 1 1 0 6M12 7v5l3 2"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/>',
   pad: '<path d="M7.7 6h8.6a4 4 0 0 1 4 3.4l1 7a2.4 2.4 0 0 1-4 2.1l-3-2.5H9.7l-3 2.5a2.4 2.4 0 0 1-4-2.1l1-7A4 4 0 0 1 7.7 6Z"/><path d="M7 11h4m-2-2v4m7-3h.01m2 3h.01"/>',
   heart:
