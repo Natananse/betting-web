@@ -10,6 +10,7 @@ const GAME_IDS = new Set([
   'dice',
   'mines',
   'crash',
+  'skybound',
   'plinko',
   'keno',
   'slots',
@@ -197,6 +198,13 @@ export function registerAccounts(app, db, wallet, options = {}) {
       ? db.prepare('SELECT * FROM sessions WHERE id=? AND expires_at>?').get(id, now())
       : null
     return session ? { session, user: readUser.get(session.user_id) } : null
+  }
+
+  const activeSession = db.prepare(
+    'SELECT 1 FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.id=? AND s.expires_at>? AND u.banned=0',
+  )
+  function isSessionActive(id) {
+    return Boolean(activeSession.get(id, now()))
   }
 
   function auth(req, _res, next) {
@@ -448,6 +456,12 @@ export function registerAccounts(app, db, wallet, options = {}) {
     res.json(favorites(req.user.id))
   })
 
+  const outcomes = `SELECT id,user_id,game,stake,payout,settled_at FROM rounds WHERE status='settled'
+    ${
+      options.includeSkybound
+        ? "UNION ALL SELECT id,user_id,'skybound',bet,payout,settled_at FROM skybound_bets WHERE payout IS NOT NULL"
+        : ''
+    }`
   app.get('/api/leaderboard', (req, res) => {
     const period = req.query.period ?? 'daily'
     if (!['daily', 'weekly'].includes(period)) fail(400, 'Choose daily or weekly.')
@@ -456,8 +470,8 @@ export function registerAccounts(app, db, wallet, options = {}) {
     const start = (today - (period === 'weekly' ? (today + 3) % 7 : 0)) * DAY - ADDIS_OFFSET
     const entries = db
       .prepare(
-        `SELECT u.name,r.game,r.payout,r.settled_at AS at FROM rounds r
-      JOIN users u ON u.id=r.user_id WHERE r.status='settled' AND r.settled_at>=? AND r.payout>r.stake AND u.banned=0
+        `SELECT u.name,r.game,r.payout,r.settled_at AS at FROM (${outcomes}) r
+      JOIN users u ON u.id=r.user_id WHERE r.settled_at>=? AND r.payout>r.stake AND u.banned=0
       ORDER BY r.payout DESC,r.settled_at ASC,r.id ASC LIMIT 25`,
       )
       .all(start)
@@ -545,7 +559,7 @@ export function registerAccounts(app, db, wallet, options = {}) {
     const games = db
       .prepare(
         `SELECT game,COUNT(*) AS rounds,SUM(stake) AS wagered,SUM(payout) AS paid,
-      1.0*SUM(payout)/NULLIF(SUM(stake),0) AS rtp FROM rounds WHERE status='settled' GROUP BY game ORDER BY game`,
+      1.0*SUM(payout)/NULLIF(SUM(stake),0) AS rtp FROM (${outcomes}) GROUP BY game ORDER BY game`,
       )
       .all()
     res.json({ games })
@@ -564,5 +578,5 @@ export function registerAccounts(app, db, wallet, options = {}) {
     }
     res.json({ reports })
   })
-  return { auth, allowPlay, lookupSession, playStatus }
+  return { auth, allowPlay, lookupSession, isSessionActive, playStatus }
 }

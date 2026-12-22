@@ -8,10 +8,18 @@ import { existsSync } from 'node:fs'
 import { registerAccounts } from './accounts.mjs'
 import { createWallet, openDatabase, failure } from './wallet.mjs'
 import { createRounds, localDay } from './rounds.mjs'
+import { createSkybound, skyboundGame } from './skybound.mjs'
 import { games } from './games/registry.mjs'
 const project = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+// Only the solo engines in games can accept generic /rounds requests.
+const catalog = { ...games, skybound: skyboundGame }
 
-export function createApp({ db = openDatabase(), accountOptions, rateLimit = 400 } = {}) {
+export function createApp({
+  db = openDatabase(),
+  accountOptions,
+  skyboundOptions,
+  rateLimit = 400,
+} = {}) {
   const app = express(),
     server = createServer(app),
     wallet = createWallet(db),
@@ -49,16 +57,29 @@ export function createApp({ db = openDatabase(), accountOptions, rateLimit = 400
     next()
   })
   app.use(express.json({ limit: '12kb', strict: true }))
-  const { auth, allowPlay, lookupSession } = registerAccounts(app, db, wallet, accountOptions)
+  const { auth, allowPlay, lookupSession, isSessionActive } = registerAccounts(app, db, wallet, {
+    ...accountOptions,
+    includeSkybound: true,
+  })
+  const skybound = createSkybound(db, wallet, skyboundOptions)
+  app.get('/api/skybound', auth, (req, res) => res.json(skybound.frame().view(req.user.id)))
+  app.get('/api/skybound/:flightId', auth, (req, res) =>
+    res.json(skybound.result(Number(req.params.flightId))),
+  )
+  app.post('/api/skybound', auth, (req, res) =>
+    res.json(skybound.act(req.user.id, req.body, () => allowPlay(req))),
+  )
   app.get('/api/health', (_req, res) => res.json({ ok: true }))
   app.get('/api/games', (_req, res) =>
     res.json({
-      games: Object.values(games).map(({ id, rtp, description }) => ({ id, rtp, description })),
+      games: Object.values(catalog).map(({ id, rtp, description, shared }) => ({
+        id, rtp, description, shared,
+      })),
     }),
   )
   app.get('/api/games/:id/rules', (req, res) => {
-    if (!Object.hasOwn(games, req.params.id)) throw failure(404, 'Unknown game')
-    res.json({ rules: games[req.params.id].rules ?? {} })
+    if (!Object.hasOwn(catalog, req.params.id)) throw failure(404, 'Unknown game')
+    res.json({ rules: catalog[req.params.id].rules ?? {} })
   })
   app.get('/api/wallet', auth, (req, res) => {
     const used = db
@@ -73,7 +94,10 @@ export function createApp({ db = openDatabase(), accountOptions, rateLimit = 400
     const id = req.user.id
     const balance = wallet.tx(() => {
       if (wallet.balance(id) !== 0) throw failure(409, 'Reset is available at zero coins')
-      if (db.prepare("SELECT 1 FROM rounds WHERE user_id=? AND status='active'").get(id))
+      if (
+        db.prepare("SELECT 1 FROM rounds WHERE user_id=? AND status='active'").get(id) ||
+        db.prepare('SELECT 1 FROM skybound_bets WHERE user_id=? AND payout IS NULL').get(id)
+      )
         throw failure(409, 'Finish your open rounds before resetting')
       const last = db.prepare('SELECT MAX(id) id FROM ledger WHERE user_id=?').get(id)
       return wallet.post(id, 10000, 'reset', 'reset:' + last.id)
@@ -105,13 +129,19 @@ export function createApp({ db = openDatabase(), accountOptions, rateLimit = 400
   app.get('/api/recent', auth, (req, res) =>
     res.json({
       games: db
-        .prepare('SELECT game FROM rounds WHERE user_id=? GROUP BY game ORDER BY MAX(created_at) DESC')
-        .all(req.user.id)
+        .prepare(
+          `SELECT game FROM (
+          SELECT game,created_at FROM rounds WHERE user_id=?
+          UNION ALL SELECT 'skybound',created_at FROM skybound_bets WHERE user_id=?
+        ) GROUP BY game ORDER BY MAX(created_at) DESC`,
+        )
+        .all(req.user.id, req.user.id)
         .map((row) => row.game),
     }),
   )
   app.get('/api/history', auth, (req, res) => {
     const game = req.query.game
+    if (game === 'skybound') return res.json({ rounds: skybound.walletHistory(req.user.id) })
     if (game !== undefined && (typeof game !== 'string' || !Object.hasOwn(games, game)))
       throw failure(400, 'Unknown game')
     const rows = game
@@ -123,7 +153,12 @@ export function createApp({ db = openDatabase(), accountOptions, rateLimit = 400
       : db
           .prepare('SELECT * FROM rounds WHERE user_id=? ORDER BY created_at DESC,rowid DESC LIMIT 50')
           .all(req.user.id)
-    res.json({ rounds: rows.map(rounds.pack) })
+    const history = rows.map(rounds.pack)
+    if (!game) {
+      history.push(...skybound.walletHistory(req.user.id))
+      history.sort((a, b) => b.createdAt - a.createdAt)
+    }
+    res.json({ rounds: history.slice(0, 50) })
   })
   app.use('/api', (_req, _res, next) => next(failure(404, 'Endpoint not found')))
   const dist = resolve(project, 'dist')
@@ -147,7 +182,7 @@ export function createApp({ db = openDatabase(), accountOptions, rateLimit = 400
       validOrigin = new URL(req.headers.origin).host === req.headers.host
     } catch {}
     if (
-      req.url !== '/ws/crash' ||
+      !['/ws/crash', '/ws/skybound'].includes(req.url) ||
       !validOrigin ||
       !session ||
       session.user.banned ||
@@ -159,6 +194,8 @@ export function createApp({ db = openDatabase(), accountOptions, rateLimit = 400
     }
     wss.handleUpgrade(req, socket, head, (ws) => {
       ws.userId = session.user.id
+      ws.sessionId = session.session.id
+      ws.channel = req.url
       ws.isAlive = true
       ws.on('error', () => ws.terminate())
       ws.on('pong', () => {
@@ -185,11 +222,34 @@ export function createApp({ db = openDatabase(), accountOptions, rateLimit = 400
       const { userId, ...payload } = event
       const message = JSON.stringify(payload)
       for (const ws of wss.clients)
-        if (ws.userId === userId && ws.readyState === WebSocket.OPEN && ws.bufferedAmount < 16384)
+        if (
+          ws.channel === '/ws/crash' &&
+          ws.userId === userId &&
+          ws.readyState === WebSocket.OPEN &&
+          ws.bufferedAmount < 16384
+        )
           ws.send(message)
     }
   }
-  const ticker = setInterval(refreshCrash, 200).unref()
+  function refreshSkybound() {
+    const viewers = [...wss.clients].filter(
+      (ws) => ws.channel === '/ws/skybound' && ws.readyState === WebSocket.OPEN,
+    )
+    if (!viewers.length) return skybound.tick()
+    const { view, version } = skybound.frame()
+    for (const ws of viewers) {
+      if (!isSessionActive(ws.sessionId)) ws.close(1008, 'Session ended')
+      else if (ws.bufferedAmount >= 16384) ws.skyboundVersion = undefined
+      else {
+        ws.send(JSON.stringify(view(ws.userId, ws.skyboundVersion)))
+        ws.skyboundVersion = version
+      }
+    }
+  }
+  const ticker = setInterval(() => {
+    refreshCrash()
+    refreshSkybound()
+  }, 200).unref()
   function close() {
     clearInterval(ticker)
     clearInterval(heart)
