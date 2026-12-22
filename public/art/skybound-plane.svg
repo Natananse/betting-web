@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" fill="none">
+  <style>
+    @keyframes spin { to { transform: rotate(360deg) } }
+    @media (prefers-reduced-motion: no-preference) { #rotor:not(:target) { animation: spin .24s linear infinite } }
+  </style>
+  <defs>
+    <linearGradient id="hull" x1="345" y1="105" x2="344" y2="232" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffed85"/><stop offset=".11" stop-color="#ffc32c"/>
+      <stop offset=".36" stop-color="#ff8b08"/><stop offset=".69" stop-color="#fc4405"/>
+      <stop offset=".86" stop-color="#ba220c"/><stop offset="1" stop-color="#6f2130"/>
+    </linearGradient>
+    <linearGradient id="dark" x2="0" y2="1">
+      <stop stop-color="#36445e"/><stop offset=".45" stop-color="#17263c"/>
+      <stop offset="1" stop-color="#091327"/>
+    </linearGradient>
+    <linearGradient id="fin" x1="81" y1="44" x2="92" y2="151" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffda52"/><stop offset=".32" stop-color="#ff9f11"/>
+      <stop offset=".8" stop-color="#fc5109"/><stop offset="1" stop-color="#ca2a0e"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="315" y1="53" x2="328" y2="126" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c4f7ff"/><stop offset=".18" stop-color="#52bced"/>
+      <stop offset=".36" stop-color="#2378b4"/><stop offset=".63" stop-color="#1b416e"/>
+      <stop offset="1" stop-color="#081125"/>
+    </linearGradient>
+    <linearGradient id="cowling" x2="0" y2="1">
+      <stop stop-color="#fff499"/><stop offset=".13" stop-color="#ffcf2a"/>
+      <stop offset=".36" stop-color="#ff8c0a"/><stop offset=".58" stop-color="#ff5a00"/>
+      <stop offset=".8" stop-color="#ce2303"/><stop offset="1" stop-color="#7b2324"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="236" y1="206" x2="307" y2="305" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#db2b04"/><stop offset=".25" stop-color="#ff5f00"/>
+      <stop offset=".59" stop-color="#ff9d06"/><stop offset=".83" stop-color="#ffd234"/>
+      <stop offset="1" stop-color="#ff8100"/>
+    </linearGradient>
+    <linearGradient id="far" x1="427" y1="23" x2="473" y2="119" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffcc2b"/><stop offset=".58" stop-color="#ff7200"/>
+      <stop offset="1" stop-color="#cd2c08"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#fffde7"/><stop offset=".18" stop-color="#b2cee2"/>
+      <stop offset=".41" stop-color="#506684"/><stop offset=".52" stop-color="#1a2334"/>
+      <stop offset=".75" stop-color="#35455d"/><stop offset="1" stop-color="#8298b5"/>
+    </linearGradient>
+    <radialGradient id="prop">
+      <stop offset=".1" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".85" stop-color="#e9f6ff" stop-opacity=".13"/>
+      <stop offset=".98" stop-color="#fff" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stabilizer" x1="76" y1="139" x2="81" y2="197" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c8330a"/><stop offset=".55" stop-color="#ff7c00"/>
+      <stop offset="1" stop-color="#ffb61b"/>
+    </linearGradient>
+    <clipPath id="port">
+      <path d="M296 176Q372 159 471 172C491 175 489 189 472 200L265 326Q246 337 218 334L78 310Q50 304 73 291Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Far wing and stabilizer -->
+  <path d="M264 139 430 23Q442 14 461 15L530 19Q551 21 540 36L429 150Z" fill="#9b2817"/>
+  <path d="M267 133 430 21Q442 12 461 13L530 17Q551 19 540 33L429 147Z" fill="url(#far)"/>
+  <path d="m410 35 106 5-22 22-113-7Zm-36 25 113 6-5 5-115-6Z" fill="#fff5d3"/>
+  <path d="m439 16 91 4q16 1 8 10l-9 10-117-5Z" fill="#ff7510"/>
+  <path d="M468 101 534 24 433 20Q443 12 463 13L529 17Q550 18 540 32Z" fill="#ffe870"/>
+  <path d="m446 25-90 72" stroke="#b84415" stroke-width="2" opacity=".55"/>
+  <path d="m49 145 112-60q9-5 20-4l37 4q13 1 5 9l-83 55Z" fill="url(#far)"/>
+  <path d="m148 92 66 2-14 10-69-3Z" fill="#ffefc1"/>
+  <path d="m163 84 55 3q8 1 4 6l-63 43 64-42q10-8-5-10l-37-4q-9-1-18 4Z" fill="#ffdb65"/>
+
+  <!-- Skylight, windshield and cockpit rim -->
+  <path d="M188 127Q228 111 268 82C322 41 381 45 418 80L455 110 405 143 206 144Z" fill="#172438"/>
+  <path d="M227 116Q251 101 273 84C322 48 375 49 414 83L440 106Q368 124 227 116Z" fill="url(#glass)"/>
+  <path d="M235 115Q262 101 286 95L302 95 315 110 323 110 320 90Q321 82 328 82L342 84Q347 86 347 92L346 103 360 108Q377 99 418 98L434 108 338 126Z" fill="#091a34" opacity=".61"/>
+  <path d="M248 108Q287 74 317 68L344 65 311 74Z" fill="#b4f5ff"/>
+  <path d="M311 107 358 58 376 64 333 107ZM342 105 382 67 389 70 351 104Z" fill="#9adeff" opacity=".45"/>
+  <path d="M375 62Q401 74 407 114L396 116Q393 84 368 60Z" fill="#18263e"/>
+  <path d="M375 62Q402 73 407 114" stroke="#849bb3" stroke-width="3"/>
+  <path d="M239 105C317 37 369 45 417 79 351 38 295 72 239 105Z" fill="#fffce0"/>
+  <path d="M226 119Q351 126 442 106L436 116 307 134Z" fill="#070c1d"/>
+
+  <!-- Tail and tapered fuselage -->
+  <path d="M41 142 9 53Q6 42 20 42L60 43Q71 43 81 53L132 99Q149 115 194 122L189 152 42 156Z" fill="url(#fin)"/>
+  <path d="M10 56Q6 41 20 41L60 42Q72 42 82 52L132 98Q151 115 187 121L156 119Q134 110 123 101L75 55Q68 48 55 47L19 45Q10 45 10 56Z" fill="#ffeb70"/>
+  <path d="M20 84 89 62 105 77 26 102ZM28 108 110 82 115 87 30 114Z" fill="#fff4cb"/>
+  <path d="m34 48 41 87" stroke="#90220b" stroke-opacity=".45" stroke-width="2"/>
+  <path d="M42 144C105 140 158 122 206 117Q257 112 300 116C363 121 415 94 480 95L525 102 514 216C360 258 228 183 44 162Q15 154 42 144Z" fill="url(#hull)"/>
+  <path d="M110 133Q181 115 217 104L274 78 245 109 300 116Q211 132 110 133Z" fill="url(#fin)"/>
+  <path d="M163 122Q198 112 222 101L264 82 232 102Z" fill="#ffd446"/>
+  <path d="M81 141C204 106 232 118 308 118 235 126 163 128 81 141Z" fill="#ffe974"/>
+  <path d="M40 155Q164 151 369 190L508 183 511 219C367 262 226 183 44 163Z" fill="url(#dark)"/>
+  <path d="M197 189C298 203 402 243 490 219 406 252 308 215 197 189Z" fill="#697a8d"/>
+  <path d="M86 146C232 123 379 174 483 124L473 161C336 182 229 138 86 146Z" fill="#fff6d1"/>
+  <path d="M96 150C218 144 331 173 456 167L440 180C324 177 224 150 96 150Z" fill="#ffc739"/>
+  <path d="M276 186Q342 157 416 170L336 184 291 200 228 191Z" fill="#8e210e" opacity=".36"/>
+  <path d="M277 126Q322 129 366 122" stroke="#fff3a1" stroke-width="3"/>
+
+  <!-- Motor, vent slots and nose ring -->
+  <path d="M456 99Q501 89 540 96L556 218 466 227Q426 167 456 99Z" fill="url(#dark)"/>
+  <path d="M461 98Q506 88 549 96L551 219 472 225Q433 158 461 98Z" fill="url(#cowling)"/>
+  <path d="M448 147Q450 126 460 100L474 97Q461 118 460 146L464 177 453 177Z" fill="#ffda5e"/>
+  <path d="M465 104Q481 94 535 99L529 108Q487 104 465 104Z" fill="#fff3a1"/>
+  <path d="M476 130V154M491 130V154M506 130V154" stroke="#ffb632" stroke-width="10" stroke-linecap="round"/>
+  <path d="M474 128V152M489 128V152M504 128V152" stroke="#40202a" stroke-width="9" stroke-linecap="round"/>
+  <path d="M451 174Q479 199 544 188L547 214 474 225 451 204Z" fill="#c42b0b"/>
+  <path d="M453 188Q498 210 549 196L556 218 468 227 464 218Z" fill="url(#dark)"/>
+  <path d="M464 118 461 126 459 135 459 145 459 155 460 165" stroke="#722a11" stroke-opacity=".64" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 7"/>
+  <ellipse cx="547" cy="157" rx="32" ry="62" fill="url(#metal)"/>
+  <ellipse cx="551" cy="157" rx="30" ry="60" fill="#0e192d"/>
+  <ellipse cx="555" cy="157" rx="25" ry="55" fill="url(#dark)"/>
+  <ellipse cx="555" cy="157" rx="19" ry="49" fill="#091123"/>
+  <path d="M548 141H589V173H548Q536 157 548 141Z" fill="url(#metal)"/>
+
+  <!-- Near stabilizer -->
+  <path d="m43 145 100-4-80 58q-8 5-19 3L8 193Q-3 188 8 178Z" fill="#90271b"/>
+  <path d="m43 143 100-3-80 55q-8 5-19 3L8 189Q-3 184 8 174Z" fill="url(#stabilizer)"/>
+  <path d="m28 157 73 11-17 12-69-12Z" fill="#fff7d5"/>
+  <path d="M143 140 63 195Q55 200 44 198L18 192 54 191Z" fill="#ffdf59"/>
+
+  <!-- Port wing. Dark leading edge visible under the bright yellow lip. -->
+  <path d="M296 180Q372 163 471 176C491 179 489 193 472 204L265 330Q246 341 218 338L78 314Q50 308 73 295Z" fill="#601f26"/>
+  <g clip-path="url(#port)">
+    <path d="M60 165H490V335H60Z" fill="url(#wing)"/>
+    <path d="M297 175Q373 156 470 171L448 190 273 193 239 205Z" fill="#cb2b08" opacity=".45"/>
+    <path d="M213 211 414 237 399 247 202 221ZM189 227 385 255 334 286 132 253Z" fill="#fff6d2"/>
+    <path d="M118 263 315 298 265 326Q246 337 218 334L78 310Q50 304 73 291Z" fill="#fb5104"/>
+    <path d="m95 275 200 35-12 7-198-35Z" fill="#ffc131"/>
+    <path d="M85 311 268 214 236 206 40 288Z" fill="#731b1c" opacity=".16"/>
+    <path d="M85 311 268 214 236 206M95 275 144 284" stroke="#9b3023" stroke-width="2" opacity=".58"/>
+    <path d="M71 293 296 176 167 247Z" fill="#b82809"/>
+  </g>
+  <path d="M198 330 230 325Q243 323 262 311L455 194Q478 180 470 172 499 178 472 200L265 326Q245 337 218 334Z" fill="#ffdd43"/>
+  <path d="M221 332Q248 330 261 321L469 196Q485 186 481 179 490 185 473 199L265 326Q243 338 221 332Z" fill="#fff2a5"/>
+  <path d="m180 326 34 4q14 2 9 8l-38-6Z" fill="#ca1425"/>
+  <path d="m188 327 22 4" stroke="#ffede0" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Translucent propeller disk, moving blades, and polished spinner -->
+  <g transform="translate(586 157) scale(.265 1)">
+    <circle r="155" fill="url(#prop)"/>
+    <g id="rotor">
+      <g id="blade">
+        <path d="M0 0 -124-89A153 153 0 0 1 5-153Z" fill="#e6f6ff" opacity=".17"/>
+        <path d="M-11-4Q-42-96-19-151Q-12-156 4-150L13-8Z" fill="#fff" opacity=".39"/>
+        <path d="M-17-149A150 150 0 0 0-137-61" stroke="#fff8d6" stroke-width="5" opacity=".69"/>
+        <path d="M-14-132A133 133 0 0 0-96-92" stroke="#fff" stroke-width="3" opacity=".8"/>
+      </g>
+      <use href="#blade" transform="rotate(120)"/>
+      <use href="#blade" transform="rotate(240)"/>
+    </g>
+  </g>
+  <path d="M586 127Q618 128 636 153Q639 157 636 161Q618 185 586 187C568 183 568 131 586 127Z" fill="url(#cowling)"/>
+  <path d="M583 132Q606 129 627 147L583 140Z" fill="#fff2ac"/>
+  <path d="M576 179Q613 179 636 161Q618 185 586 187Q580 185 576 179Z" fill="#a92911"/>
+</svg>
