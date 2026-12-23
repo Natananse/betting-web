@@ -1,8 +1,10 @@
-import type { Definition, Field, Translate, View } from './games/types'
+import type { Definition, Field, Round, ScreenGame, Translate, View } from './games/types'
 import { esc } from './games/types'
 import { byId, originals } from './catalog'
 import './game.css'
 type Context = {
+  app: HTMLElement
+  showDialog: (html: string) => void
   userId: string
   api: (path: string, body?: unknown) => Promise<any>
   lang: 'en' | 'am'
@@ -12,19 +14,7 @@ type Context = {
   t: Translate
   socketURL: (path: string) => string
 }
-type Round = {
-  id: string
-  game: string
-  status: string
-  bet: number
-  stake: number
-  payout: number
-  view: View
-  options: View
-  version: number
-  createdAt: number
-}
-const modules = import.meta.glob<{ default: Definition }>(['./games/*.ts', '!./games/types.ts'])
+const modules = import.meta.glob<{ default: Definition | ScreenGame }>(['./games/*.ts', '!./games/types.ts'])
 const unique = () =>
   Array.from(crypto.getRandomValues(new Uint32Array(4)), (v) => v.toString(16).padStart(8, '0')).join(
     '',
@@ -38,8 +28,14 @@ export async function mountGame(root: HTMLElement, id: string, ctx: Context) {
   const g = (await load()).default,
     t = ctx.t,
     ix = ctx.lang === 'am' ? 1 : 0
-  const title = (ix ? byId(id)?.am : byId(id)?.name) ?? g.name[ix]
-  let rules: View = {}
+  if (!root.isConnected) return
+  if ('mount' in g) {
+    root = document.createElement('div')
+    ctx.app.replaceChildren(root)
+  }
+  const renderScreen = 'mount' in g ? g.mount(root, ctx.showDialog) : null
+  const title = (ix ? byId(id)?.am : byId(id)?.name) ?? id
+  let rules: View | undefined
   let options: View = Object.fromEntries(g.fields.map((f) => [f.key, structuredClone(f.initial)]))
   let round: Round | null = null,
     history: Round[] = [],
@@ -67,6 +63,13 @@ export async function mountGame(root: HTMLElement, id: string, ctx: Context) {
   }
   function draw() {
     if (stopped || !root.isConnected) return
+    if ('mount' in g) {
+      renderScreen!({
+        round, history, rules: rules ?? {}, options, stake, sound, error, showProof, clientSeed, commit,
+        disabled: busy || !navigator.onLine || !!localStorage.getItem(pendingKey),
+      })
+      return
+    }
     const active = round?.status === 'active',
       view = { rules, ...(round?.view ?? {}), ...live }
     root.innerHTML = `<section class="game-page">
@@ -98,7 +101,12 @@ export async function mountGame(root: HTMLElement, id: string, ctx: Context) {
       }</div></section>`
   }
   async function sync() {
-    const [h, c] = await Promise.all([ctx.api('/history?game=' + id), ctx.api('/fairness/commit', {})])
+    const [h, c, loadedRules] = await Promise.all([
+      ctx.api('/history?game=' + id),
+      ctx.api('/fairness/commit', {}),
+      rules ?? ctx.api('/games/' + id + '/rules').then((data) => data.rules),
+    ])
+    rules = loadedRules
     history = h.rounds
     commit = c
     round =
@@ -107,26 +115,27 @@ export async function mountGame(root: HTMLElement, id: string, ctx: Context) {
       round ??
       null
     if (round?.status === 'active') {
-      options = round.options
+      options = structuredClone(round.options)
       stake = round.bet
     }
   }
   function tone() {
-    if (!sound) return
+    if (!sound || !round || stopped || !root.isConnected) return
     try {
-      const a = new AudioContext(),
-        o = a.createOscillator(),
-        gain = a.createGain()
-      o.connect(gain)
-      gain.connect(a.destination)
-      o.frequency.value = round?.payout ? 660 : 330
-      gain.gain.setValueAtTime(0.045, a.currentTime)
-      gain.gain.exponentialRampToValueAtTime(0.001, a.currentTime + 0.15)
-      o.start()
-      o.stop(a.currentTime + 0.17)
-      o.onended = () => {
-        void a.close()
-      }
+      const notes = 'tones' in g ? g.tones(round) : [round.payout ? 660 : 330]
+      const a = new AudioContext()
+      notes.forEach((hz, i) => {
+        const o = a.createOscillator()
+        const gain = a.createGain()
+        const at = a.currentTime + i * 0.085
+        o.connect(gain).connect(a.destination)
+        o.frequency.value = hz
+        gain.gain.setValueAtTime(0.045, at)
+        gain.gain.exponentialRampToValueAtTime(0.001, at + 0.15)
+        o.start(at)
+        o.stop(at + 0.17)
+        if (i === notes.length - 1) o.onended = () => void a.close()
+      })
     } catch {}
   }
   async function send(path: string, body: View, savedHash?: string) {
@@ -194,7 +203,8 @@ export async function mountGame(root: HTMLElement, id: string, ctx: Context) {
       }
       live = event.view
       const stage = root.querySelector('.game-stage')
-      if (stage) stage.innerHTML = g.board({ rules, ...round.view, ...live }, true, round.options, t)
+      if (stage && 'board' in g)
+        stage.innerHTML = g.board({ rules, ...round.view, ...live }, true, round.options, t)
     }
     socket.onclose = () => {
       ws = undefined
@@ -214,10 +224,12 @@ export async function mountGame(root: HTMLElement, id: string, ctx: Context) {
     const el = e.target as HTMLInputElement
     if (el.matches('[data-seed]')) {
       clientSeed = el.value
+      if (renderScreen) draw()
       return
     }
     if (el.matches('[data-stake]')) {
       stake = Number(el.value)
+      if (renderScreen) draw()
       return
     }
     const f = g.fields.find((x) => x.key === el.dataset.field)
@@ -242,6 +254,10 @@ export async function mountGame(root: HTMLElement, id: string, ctx: Context) {
     if (el.type === 'range') {
       const o = el.nextElementSibling
       if (o) o.textContent = v
+    }
+    if ('mount' in g) {
+      if (e.type === 'change') draw()
+      return
     }
     if (e.type === 'change' && f.type === 'select' && g.fields.some((x) => x.visible)) {
       draw()
@@ -304,6 +320,7 @@ export async function mountGame(root: HTMLElement, id: string, ctx: Context) {
       draw()
       return
     }
+    if (d.start === undefined && !d.action && d.retry === undefined) return
     const pending = localStorage.getItem(pendingKey)
     if (pending) {
       const p = JSON.parse(pending)
@@ -355,12 +372,7 @@ export async function mountGame(root: HTMLElement, id: string, ctx: Context) {
   root.addEventListener('change', change)
   draw()
   try {
-    await Promise.all([
-      sync(),
-      ctx.api('/games/' + id + '/rules').then((r) => {
-        rules = r.rules
-      }),
-    ])
+    await sync()
     const p = localStorage.getItem(pendingKey)
     if (p) {
       const saved = JSON.parse(p)

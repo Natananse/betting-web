@@ -408,6 +408,8 @@ async function render() {
       if (renderId !== token) return
       const cleanup = await m.mountGame(content, id, {
         api,
+        app,
+        showDialog,
         userId: state.me!.user.id,
         lang: state.lang,
         navigate,
