@@ -16,6 +16,14 @@ export const games: Game[] = [
     searchTerms: ['aviator', 'airplane', 'live crash', 'አቪዬተር', 'አውሮፕላን', 'ክራሽ'],
   },
   {
+    id: 'hen-road',
+    name: 'Hen Road',
+    am: 'የዶሮ መንገድ',
+    type: 'instant',
+    colour: '#536a37',
+    searchTerms: ['chicken road', 'crossing', 'hop'],
+  },
+  {
     id: 'crash',
     name: 'Highland Flight',
     am: 'የደጋ በረራ',
@@ -39,6 +47,7 @@ export const byId = (id: string) => games.find((g) => g.id === id)
 
 export const originals = new Set([
   'skybound',
+  'hen-road',
   'mines',
   'dice',
   'plinko',

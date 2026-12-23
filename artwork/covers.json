@@ -5,6 +5,7 @@
   {"id":"jetx2","title":"Stratos Afterburn","reference":"JetX2","group":"flight"},
   {"id":"addis-air","title":"Addis Airlift","reference":"Partial aircraft tile (…dis Air)","group":"flight"},
 
+  {"id":"hen-road","title":"Hen Road","group":"crossing","game":true},
   {"id":"chicken-roast","title":"Ember Roost","reference":"Chicken Roast","group":"crossing"},
   {"id":"chicken-road","title":"Henway Rally","reference":"Chicken Road","group":"crossing"},
   {"id":"chicken-road-gold","title":"Gilded Crossing","reference":"Chicken Road Gold","group":"crossing"},
