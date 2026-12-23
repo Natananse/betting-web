@@ -15,9 +15,11 @@ const settings = {
   hilo: {},
   wheel: {},
   coinflip: { side: 'tails' },
+  'hen-road': { difficulty: 'hard' },
 }
 function decision(game, round, step) {
   if (game === 'crash') return { type: 'tick' }
+  if (game === 'hen-road') return { type: step < 3 ? 'hop' : 'cashout' }
   if (game === 'mines') return step < 2 ? { type: 'reveal', index: step } : { type: 'cashout' }
   if (game === 'hilo') return { type: step > 1 ? 'cashout' : round.view.rank > 7 ? 'lower' : 'higher' }
   if (game === 'blackjack') {
