@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="hr-hen" viewBox="0 0 164 166" aria-hidden="true">
+  <defs>
+    <linearGradient id="hr-feathers" x2=".2" y2="1">
+      <stop stop-color="#fff"/><stop offset=".6" stop-color="#fff8e7"/><stop offset="1" stop-color="#dbcae0"/>
+    </linearGradient>
+    <linearGradient id="hr-comb" x2=".3" y2="1">
+      <stop stop-color="#ff6051"/><stop offset=".42" stop-color="#ff2228"/><stop offset="1" stop-color="#b30935"/>
+    </linearGradient>
+    <linearGradient id="hr-scarf" x2=".15" y2="1">
+      <stop stop-color="#7bfff8"/><stop offset=".5" stop-color="#00cecf"/><stop offset="1" stop-color="#0382b2"/>
+    </linearGradient>
+    <path id="hr-foot" d="M0 0 1 20Q-4 24-2 28L22 28Q24 23 19 21L10 20 9 0Z"/>
+  </defs>
+  <g stroke="#171736" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <g fill="#ffab15">
+      <use class="hr-back-leg" href="#hr-foot" x="63" y="131"/>
+      <use class="hr-front-leg" href="#hr-foot" x="93" y="131"/>
+    </g>
+    <g class="hr-plumage">
+      <path fill="url(#hr-scarf)" d="M79 81C45 85 61 40 6 52 32 54 21 78 51 78 26 74 11 76 4 93 32 80 31 110 79 81Z"/>
+      <path fill="url(#hr-feathers)" d="M75 65Q55 65 43 88C33 73 19 69 13 78Q7 88 22 98C5 96 9 116 34 116 42 150 110 155 121 121Q130 98 110 75Z"/>
+      <path fill="#fff" stroke="none" d="M116 99Q117 133 81 135L93 129Q58 134 51 113L73 89Z"/>
+      <path fill="#b7a4c9" stroke="none" opacity=".65" d="M70 77 121 99Q121 105 118 112L109 106 105 114 96 108Q72 107 70 77"/>
+      <path fill="url(#hr-scarf)" d="M61 71Q49 81 65 90C81 100 114 103 124 91L119 79Z"/>
+      <path fill="url(#hr-comb)" d="M124 48C122 59 150 36 139 18Q134 10 125 19C123-1 101-2 98 15 82-5 61 4 70 24 51 16 41 31 53 42Q59 49 78 47Z"/>
+      <path fill="none" stroke="#ffafa0" stroke-width="4" d="M76 16Q75 9 85 11M106 12Q111 4 118 13"/>
+      <path fill="url(#hr-comb)" d="M125 67C146 105 104 113 111 87Z"/>
+      <path fill="url(#hr-feathers)" d="M64 60C65 36 78 24 101 24Q135 24 137 56C139 76 126 80 114 84Q116 91 108 92L95 88Q94 97 76 85L73 89Q54 86 61 76 46 79 55 68Z"/>
+      <path fill="#fff" stroke="none" d="M65 66Q71 57 75 44C85 20 124 21 132 47Q121 65 101 79L90 75 91 82 76 74 68 77 72 67Z"/>
+      <g class="hr-eye">
+        <path fill="#fff" stroke-width="3" d="M97 60C89 41 112 28 121 48Q126 55 122 62Z"/>
+        <ellipse fill="#241836" cx="114" cy="52" rx="8.6" ry="12" stroke="none"/>
+        <ellipse fill="#fff" cx="116" cy="48" rx="3" ry="4" stroke="none"/>
+        <path d="M98 44 90 40M102 40 97 34" fill="none" stroke-width="3"/>
+      </g>
+      <ellipse fill="#ff9e8e" stroke="none" cx="86" cy="65" rx="10" ry="5"/>
+      <path stroke-width="3.5" fill="#ff8f0e" d="M117 60Q124 87 134 78L150 63Z"/>
+      <path fill="#a32827" stroke="none" d="M122 61Q134 82 142 63Z"/>
+      <path fill="#ffcb13" stroke-width="3.5" d="M116 59C128 54 138 43 149 52Q156 55 160 64 148 60 137 65 124 70 116 59Z"/>
+      <g class="hr-wing">
+        <path fill="url(#hr-feathers)" stroke-width="3.6" d="M82 109Q87 131 56 127 40 122 46 115 25 108 37 103 21 85 48 92Q80 89 82 109Z"/>
+        <path fill="#fff" stroke="none" d="M76 110Q67 126 51 114L64 112Q51 113 41 104L54 104 37 96Q72 94 76 110Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

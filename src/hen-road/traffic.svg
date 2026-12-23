@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <linearGradient id="hr-glass" x2=".2" y2="1">
+      <stop stop-color="#15214a"/><stop offset=".65" stop-color="#296399"/><stop offset="1" stop-color="#62cbee"/>
+    </linearGradient>
+    <linearGradient id="hr-paint">
+      <stop stop-color="#fff" stop-opacity=".52"/><stop offset=".22" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".72" stop-color="#301245" stop-opacity="0"/><stop offset="1" stop-color="#301245" stop-opacity=".36"/>
+    </linearGradient>
+    <g id="hr-axle" fill="#11132b">
+      <rect x="6" width="12" height="30" rx="5"/><rect x="82" width="12" height="30" rx="5"/>
+    </g>
+    <g id="hr-wheels">
+      <use href="#hr-axle" y="25"/><use href="#hr-axle" y="123"/>
+    </g>
+    <path id="hr-mirrors" fill="currentColor" stroke="#161934" stroke-width="3"
+      d="M14 0Q1-2 2 9Q3 12 14 8ZM86 0Q99-2 98 9Q97 12 86 8Z"/>
+    <path id="hr-lights" fill="#ff3c53" stroke="#171938" stroke-width="3"
+      d="M14 0H33L36 8H20Q15 8 14 0ZM86 0H67L64 8H80Q85 8 86 0Z"/>
+    <pattern id="hr-checkers" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path fill="#211b34" d="M0 0H6V6H0ZM6 6H12V12H6Z"/>
+    </pattern>
+  </defs>
+
+  <symbol id="taxi" viewBox="0 0 100 180">
+    <g color="#ffda15" stroke-linejoin="round">
+      <use href="#hr-wheels"/>
+      <use href="#hr-mirrors" y="55"/>
+      <rect x="10" y="4" width="80" height="172" rx="19" fill="#f58c06" stroke="#171735" stroke-width="4"/>
+      <rect x="12" y="6" width="74" height="163" rx="16" fill="currentColor"/>
+      <path fill="#fff597" d="M14 80V23Q14 7 31 7H69Q78 7 82 14Q43 10 28 15Q18 16 18 32V80Z"/>
+      <path fill="#34203a" d="M35 6H65L61 14H39Z"/>
+      <path fill="#fffde5" stroke="#b96913" stroke-width="2" d="M14 23Q14 10 30 10V17ZM86 23Q86 10 70 10V17Z"/>
+      <path fill="url(#hr-checkers)" d="M14 24H86V36H14Z"/>
+      <path fill="url(#hr-glass)" stroke="#151a37" stroke-width="4" d="M19 51Q50 39 81 51V128L76 145Q50 152 24 145L19 128Z"/>
+      <path fill="#97edff" opacity=".47" d="M31 71L51 47L62 48L42 71ZM47 71L66 49L71 50L53 71ZM33 145L51 122H62L44 146Z"/>
+      <path fill="#181934" d="M18 48L32 77V116L19 141V127L25 116V74L18 62ZM82 48L68 77V116L81 141V127L75 116V74L82 62ZM18 90H82V96H18Z"/>
+      <rect x="26" y="69" width="48" height="56" rx="7" fill="#ffde14" stroke="#24203c" stroke-width="3"/>
+      <rect x="28" y="71" width="44" height="52" rx="5" fill="url(#hr-paint)"/>
+      <path fill="#fff8ae" d="M31 107V76Q33 72 44 73H66L36 78Z"/>
+      <rect x="29" y="84" width="42" height="20" rx="5" fill="#f89d0c"/>
+      <rect x="29" y="81" width="42" height="19" rx="5" fill="#fff4b4" stroke="#231d38" stroke-width="3"/>
+      <path fill="url(#hr-checkers)" d="M32 84H68V96H32Z"/>
+      <use href="#hr-lights" y="158"/>
+    </g>
+  </symbol>
+
+  <symbol id="car" viewBox="0 0 100 180">
+    <g stroke-linejoin="round">
+      <use href="#hr-wheels"/>
+      <use href="#hr-mirrors" y="56"/>
+      <path fill="currentColor" stroke="#191936" stroke-width="4"
+        d="M11 35Q12 3 50 3T89 35L86 97Q94 129 89 157Q88 175 71 175H29Q12 175 11 157Q6 129 14 97Z"/>
+      <path fill="url(#hr-paint)" d="M13 35Q14 5 50 5T87 35L84 97Q92 129 87 157Q86 173 71 173H29Q14 173 13 157Q8 129 16 97Z"/>
+      <path fill="#27153d" opacity=".35" d="M18 143Q13 115 18 88L25 112ZM81 147L74 110L82 88ZM21 168H79L76 174H24Z"/>
+      <path fill="#fffdf4" d="M37 7H47V170H37ZM53 7H63V170H53Z"/>
+      <path fill="#191936" d="M27 9Q50 1 73 9L66 14H34Z"/>
+      <path fill="#f6fffb" stroke="#23213a" stroke-width="2.5" d="M16 33Q16 13 30 14V24ZM84 33Q84 13 70 14V24Z"/>
+      <path fill="#fff" opacity=".55" d="M16 38L33 26L33 38L22 45L18 53ZM15 128L19 111V144L15 151Z"/>
+      <path fill="url(#hr-glass)" stroke="#141733" stroke-width="4"
+        d="M17 60Q17 42 50 42T83 60L81 123L70 144Q50 152 30 144L19 123Z"/>
+      <path fill="#aeeaff" opacity=".45" d="M21 65L38 45L53 44L28 74ZM35 74L59 45L65 46L41 74ZM32 141L53 115H66L41 145Z"/>
+      <path fill="#1a1937" d="M17 54L30 73V114L19 130V120L24 110V78L17 67ZM83 54L70 73V114L81 130V120L76 110V78L83 67ZM18 99H82V104H18Z"/>
+      <rect x="26" y="72" width="48" height="44" rx="8" fill="currentColor" stroke="#181834" stroke-width="3"/>
+      <path fill="#fffdf4" d="M37 74H47V114H37ZM53 74H63V114H53Z"/>
+      <path d="M30 107V81Q30 76 35 76H66" fill="none" stroke="#fff" opacity=".6" stroke-width="3"/>
+      <use href="#hr-lights" y="159"/>
+      <rect x="13" y="151" width="74" height="8" rx="3" fill="#424872" stroke="#14162f" stroke-width="3"/>
+    </g>
+  </symbol>
+
+  <symbol id="van" viewBox="0 0 100 180">
+    <g color="#1ddbbe" stroke-linejoin="round">
+      <use href="#hr-wheels"/>
+      <use href="#hr-mirrors" y="34"/>
+      <rect x="9" y="4" width="82" height="172" rx="17" fill="#0a9299" stroke="#151635" stroke-width="4"/>
+      <rect x="11" y="6" width="76" height="163" rx="15" fill="currentColor"/>
+      <path fill="#9effe2" d="M13 33V20Q14 7 28 7H70L27 11Q18 12 17 26V145H13Z"/>
+      <path d="M32 6H68L53 19H47Z" fill="#ffefc5"/>
+      <g fill="#fffded" stroke="#285167" stroke-width="2">
+        <circle cx="24" cy="15" r="6"/><circle cx="76" cy="15" r="6"/>
+      </g>
+      <rect x="16" y="24" width="68" height="132" rx="9" fill="url(#hr-glass)" stroke="#17213a" stroke-width="4"/>
+      <path fill="#a2efff" opacity=".5" d="M19 46L36 26H46L24 52ZM54 45L71 26H79L59 52ZM63 52L82 31V37L69 52ZM26 153L43 133H53L35 153Z"/>
+      <path fill="#141d3c" d="M15 60H85V66H15ZM15 92H85V99H15ZM15 124H85V130H15Z"/>
+      <path stroke="#ffefc5" stroke-width="4" d="M50 24V55"/>
+      <rect x="22" y="48" width="56" height="95" rx="11" fill="#dfb790" stroke="#20203d" stroke-width="3"/>
+      <rect x="24" y="50" width="50" height="88" rx="8" fill="#fff2cb"/>
+      <g stroke-linecap="round">
+        <path stroke="#e5c694" stroke-width="5" d="M34 64V126M45 64V126M56 64V126M67 64V126"/>
+        <path stroke="#fffcf1" stroke-width="4" d="M32 62V124M43 62V124M54 62V124M65 62V124"/>
+      </g>
+      <use href="#hr-lights" y="160"/>
+    </g>
+  </symbol>
+</svg>
