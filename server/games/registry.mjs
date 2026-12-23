@@ -10,6 +10,7 @@ import limbo from './limbo.mjs'
 import hilo from './hilo.mjs'
 import wheel from './wheel.mjs'
 import coinflip from './coinflip.mjs'
+import henRoad from './hen-road.mjs'
 export const games = {
   dice,
   mines,
@@ -23,4 +24,5 @@ export const games = {
   hilo,
   wheel,
   coinflip,
+  'hen-road': henRoad,
 }

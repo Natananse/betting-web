@@ -20,6 +20,7 @@ const optionsFor = {
   hilo: [],
   wheel: [],
   coinflip: ['side'],
+  'hen-road': ['difficulty'],
 }
 function keysAllowed(obj, keys) {
   return object(obj) && Object.keys(obj).every((k) => keys.includes(k))

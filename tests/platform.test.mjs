@@ -89,6 +89,40 @@ test('Mines active round survives reload and duplicate reveals settle only once'
   assert.equal(wallet.balance(uid), results[0].round.payout)
   assert.equal((await http('/rounds/' + b.round.id + '/verify')).valid, true)
 })
+test('Hen Road resumes a safe hop and settles duplicate collection requests once', async (t) => {
+  const { http, db } = await service(t)
+  const { rules } = await http('/games/hen-road/rules')
+  assert.equal(rules.difficulties.expert.chance, 0.5)
+  const commit = await http('/fairness/commit', {})
+  const seed = db.prepare('SELECT seed FROM fairness_commits WHERE id=?').get(commit.id).seed
+  let clientSeed = '0'
+  while (makeRng(seed, 'hen-road', clientSeed, commit.nonce).int(2) !== 0)
+    clientSeed = String(+clientSeed + 1)
+  const bet = {
+    game: 'hen-road',
+    requestId: randomUUID(),
+    bet: 100,
+    options: { difficulty: 'expert' },
+    clientSeed,
+    commitId: commit.id,
+  }
+  const invalid = await http('/rounds', { ...bet, options: { ...bet.options, cleared: 12 } })
+  assert.equal(invalid.status, 400)
+  const { round, balance } = await http('/rounds', bet)
+  assert.equal(balance, 9900)
+  const path = '/rounds/' + round.id + '/actions'
+  const hop = { version: 0, action: { type: 'hop' }, requestId: randomUUID() }
+  await http(path, hop)
+  assert.equal((await http(path, hop)).round.version, 1)
+  const resumed = (await http('/history?game=hen-road')).rounds[0]
+  assert.equal(resumed.serverSeed, undefined)
+  assert.equal(resumed.view.cleared, 1)
+  const collect = { version: 1, action: { type: 'cashout' }, requestId: randomUUID() }
+  const results = await Promise.all([http(path, collect), http(path, collect)])
+  assert.ok(results.every(({ balance }) => balance === 10094))
+  assert.equal((await http(path, { ...hop, version: 2, requestId: randomUUID() })).status, 409)
+  assert.equal((await http('/rounds/' + round.id + '/verify')).valid, true)
+})
 test('Crash WebSocket streams the server result and auto-settles exactly once', async (t) => {
   const s = await service(t)
   const ws = new WebSocket(s.url.replace('http:', 'ws:') + '/ws/crash', {

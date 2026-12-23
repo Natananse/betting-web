@@ -20,6 +20,7 @@ const GAME_IDS = new Set([
   'hilo',
   'wheel',
   'coinflip',
+  'hen-road',
 ])
 
 function fail(status, message) {

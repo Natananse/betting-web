@@ -58,6 +58,8 @@ const messages: Record<string, string> = {
   'Choose 1 to 24 mines': 'ከ1 እስከ 24 ፈንጂዎች ይምረጡ።',
   'Reveal a gem before collecting': 'ሳንቲሞቹን ከመሰብሰብዎ በፊት አንድ ዕንቁ ያግኙ።',
   'Choose a covered tile': 'ያልተከፈተ ሳጥን ይምረጡ።',
+  'Choose a difficulty': 'የችግር ደረጃ ይምረጡ።',
+  'Cross a lane before collecting': 'ሳንቲሞቹን ከመሰብሰብዎ በፊት አንድ መስመር ይሻገሩ።',
   'Choose cash-out': 'ሳንቲሞቹን ለመሰብሰብ ይምረጡ።',
   'The flight must reach 1.01× to collect': 'ሳንቲሞቹን ለመሰብሰብ የበረራው ብዜት ቢያንስ 1.01× መድረስ አለበት።',
   'Enter a numeric multiplier': 'ብዜቱን በቁጥር ያስገቡ።',
