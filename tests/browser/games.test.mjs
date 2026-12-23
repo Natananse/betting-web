@@ -8,6 +8,7 @@ import { createApp } from '../../server/app.mjs'
 const games = [
   'dice',
   'mines',
+  'hen-road',
   'crash',
   'plinko',
   'keno',
@@ -38,6 +39,18 @@ async function settle(page, game, round) {
     round = await action('[data-action="reveal"][data-index="0"]')
     if (round.status === 'active') round = await action('[data-action="cashout"]')
   }
+  if (game === 'hen-road') {
+    assert.equal(round.status, 'active')
+    round = await action('[data-action="hop"]')
+    if (round.status === 'active') {
+      assert.equal(round.view.cleared, 1)
+      round = await action('[data-action="cashout"]')
+      assert.ok(round.payout > 0)
+    } else {
+      assert.equal(round.view.hit, true)
+      assert.equal(round.payout, 0)
+    }
+  }
   if (game === 'blackjack' && round.status === 'active') round = await action('[data-action="stand"]')
   if (game === 'hilo') {
     round = await action(
@@ -51,7 +64,7 @@ async function settle(page, game, round) {
 }
 
 test(
-  'all 12 games place and verify a real play-coin bet on desktop and mobile',
+  'all individual games place and verify a play-coin bet on desktop and mobile',
   { timeout: 120_000 },
   async (t) => {
     assert.ok(existsSync('dist/index.html'), 'Run npm run build first.')
