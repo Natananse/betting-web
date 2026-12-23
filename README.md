@@ -24,7 +24,7 @@ Production installs require HTTPS for secure session cookies, PWA installation, 
 
 ## Lobby catalog
 
-The lobby uses a local preview catalog in `src/lobby-catalog.ts`. It defines the game titles, cover images, shelf order, categories, and sample wins. The 13 eat.bet originals have playable local routes. Provider titles open a preview while their catalog and launch API are pending.
+The lobby uses a local preview catalog in `src/lobby-catalog.ts`. It defines the game titles, cover images, shelf order, categories, and sample wins. The 14 eat.bet originals have playable local routes. Provider titles open a preview while their catalog and launch API are pending.
 
 ### Skybound
 
@@ -33,6 +33,14 @@ Open [Skybound](http://localhost:5173/#/game/skybound) from Hot or Crash Games. 
 Each flight takes bets for eight seconds. Place up to two bets, with an optional auto cash-out on each. The wallet reserves the coins immediately. Cancel a bet before takeoff for a full refund. Once airborne, collect before the flight ends. A new bet during a flight reserves a place on the next flight. The server uses the time it receives a cash-out, so network delays matter. Automatic targets still work while disconnected. After each result there is a three-second pause.
 
 Select **Fairness** for the current and next commitments. Click a recent multiplier, a flight number in **My bets**, or a flight in your wallet to check its result once the flight ends. See [the shared flight rules](docs/game-math.md#skybound-shared-flights) and [Skybound artwork](artwork/skybound.md).
+
+### Hen Road
+
+Open [Hen Road](http://localhost:5173/#/game/hen-road) from Hot, Crash Games or Originals. The Chicken Road 2 provider preview also links to this local game. Choose a difficulty, set a play-coin bet and select **Place bet**. Tap **Hop** or the gold marker to cross one lane. The traffic is animated scenery. Timing has no effect on the result.
+
+Each hop independently succeeds with a probability of 90% on Easy, 80% on Medium, ⅔ on Hard or 50% on Expert. After any safe hop, choose **Cash out** to collect at the current multiplier or try another hop. A hit pays zero. Clearing all 12 lanes collects automatically. An unfinished crossing resumes when you return to the game.
+
+Open **Fairness & seeds** to see the commitment or set a client seed before playing. Use **Verify** in bet history to check a completed round. See the [payout model](docs/game-math.md#payout-models) and [Hen Road artwork](artwork/hen-road.md).
 
 ## Accounts and administration
 
@@ -89,7 +97,9 @@ All API routes use the `/api` prefix. Send JSON for writes. Browser authenticati
 
 The shared game accepts `{type:"bet",flightId,slot,bet,autoCashout,requestId}` at `/api/skybound`. Use slot 1 or 2, with a numeric target or null. For `cancel` or `cashout`, send `{type,flightId,slot,betId,requestId}`. The response includes the user's bets under `mine`, their latest 20 settlements under `history`, and up to 50 current public bets. An identical retry returns current state without applying the action again.
 
-For the 12 individual games a wager posts `{game,bet,options,clientSeed,commitId,requestId}`. A game action posts `{version,action,requestId}`. Retry an interrupted request with the same body and request ID. A changed body with a reused ID, a consumed commitment, and a stale action version return a conflict. Valid stakes range from 1 to 10,000 whole coins. Blackjack takes even stakes for exact 3:2 payouts.
+For the 13 individual games a wager posts `{game,bet,options,clientSeed,commitId,requestId}`. A game action posts `{version,action,requestId}`. Retry an interrupted request with the same body and request ID. A changed body with a reused ID, a consumed commitment, and a stale action version return a conflict. Valid stakes range from 1 to 10,000 whole coins. Blackjack takes even stakes for exact 3:2 payouts.
+
+For Hen Road, set `game` to `"hen-road"` and `options` to `{"difficulty":"easy"}`, using `easy`, `medium`, `hard` or `expert`. The supported actions are `{"type":"hop"}` and `{"type":"cashout"}`. The public view reports safe lanes cleared, whether a hit occurred and the current multiplier.
 
 ### Fairness
 
@@ -110,11 +120,12 @@ node scripts/verify.mjs proof.json YOUR_SAVED_COMMITMENT
 
 ## Games and tests
 
-From a running lobby, open a card or visit `http://localhost:5173/#/game/<id>`. Each row links the authoritative game code and mechanical tests. Run `node --test tests/<id>.test.mjs` for a rule suite. The twelve individual engines also support `npm run test:rtp -- <id>` for a million-round simulation.
+From a running lobby, open a card or visit `http://localhost:5173/#/game/<id>`. Each row links the authoritative game code and mechanical tests. Run `node --test tests/<id>.test.mjs` for a rule suite. The 13 individual engines also support `npm run test:rtp -- <id>` for a million-round simulation.
 
 | Game ID | Source | Tests |
 | --- | --- | --- |
 | skybound | [Skybound](server/skybound.mjs) | [Shared flights, cash-outs, retries and recovery](tests/skybound.test.mjs) |
+| hen-road | [Hen Road](server/games/hen-road.mjs) | [Crossing, hits and collection](tests/hen-road.test.mjs) |
 | dice | [Dice](server/games/dice.mjs) | [Thresholds and payout](tests/dice.test.mjs) |
 | mines | [Mines](server/games/mines.mjs) | [Tile reveals and collection](tests/mines.test.mjs) |
 | crash | [Crash](server/games/crash.mjs) | [Multiplier and settlement timing](tests/crash.test.mjs) |
@@ -136,7 +147,7 @@ npm run test:rtp -- --output=reports/rtp.json
 
 Browser tests launch Chromium against a temporary, in-memory platform. Install a browser with `npx playwright install chromium` if needed, or point `EAT_CHROMIUM_PATH` at an installed Chrome or Chromium executable. They cover all games on desktop and mobile, the offline lobby, OTP account upgrade, admin reports, interrupted submissions and Crash reconnects.
 
-The server suite tests twelve million simulated rounds across the twelve production game engines, plus wallet integrity, server-side action replay, authentication, access controls and the Crash stream. The [math notes](docs/game-math.md) describe the expected RTP, strategies and sampling error. The [RTP report](reports/rtp.json) includes the stake, payout, sample size, estimated error and observed return for each game.
+The server suite tests one million simulated rounds for each of the 13 individual games, plus wallet integrity, server-side action replay, authentication, access controls and the Crash stream. The [math notes](docs/game-math.md) describe the expected RTP, strategies and sampling error. The [RTP report](reports/rtp.json) includes the stake, payout, sample size, estimated error and observed return for each game.
 
 ## Source map
 
@@ -147,13 +158,14 @@ server/
   fairness.mjs         Seed commitments, HMAC word stream, replay
   rounds.mjs           Round lifecycle, transcripts, idempotency
   skybound.mjs         Shared flight clock, room state and reservations
-  games/               Twelve authoritative engines and public rules
+  games/               Individual game engines and public rules
   app.mjs, main.mjs    HTTP routes, Crash WebSocket and process entry point
 src/
   main.ts, shell.ts    Lobby, navigation and account state
   panels.ts            Account, wallet, fairness, responsible play and admin screens
   i18n/                Language dictionaries
   game.ts, games/      Lazy game shell and individual renderers
+  hen-road/            Crossing animation, artwork and controls styling
   skybound/            Shared flight client, animation, tickets and flight verification
 public/                Offline shell worker, manifest, local artwork and fonts
 scripts/               Development process, proof replay and RTP simulations
