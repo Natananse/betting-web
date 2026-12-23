@@ -47,6 +47,7 @@ const cases = {
   hilo: [{}, 'Guess the more likely direction once, then collect'],
   wheel: [{}, 'All wheel segments'],
   coinflip: [{ side: 'heads' }, 'Heads'],
+  'hen-road': [{ difficulty: 'medium' }, 'Medium, clear four lanes, then collect'],
 }
 export async function simulate(id, rounds = 1_000_000) {
   const engine = (await import(`../server/games/${id}.mjs`)).default
@@ -67,6 +68,7 @@ export async function simulate(id, rounds = 1_000_000) {
       let action
       if (id === 'mines') action = step < 2 ? { type: 'reveal', index: step } : { type: 'cashout' }
       else if (id === 'crash') action = { type: 'tick' }
+      else if (id === 'hen-road') action = { type: step < 4 ? 'hop' : 'cashout' }
       else if (id === 'hilo')
         action = { type: step === 0 ? (round.view.rank <= 7 ? 'higher' : 'lower') : 'cashout' }
       else if (id === 'blackjack') {

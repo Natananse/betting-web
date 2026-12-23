@@ -132,6 +132,17 @@
       "standardError": 0.0009700000058025459,
       "stakeTotal": 100000000,
       "payoutTotal": 97096418
+    },
+    {
+      "game": "hen-road",
+      "rounds": 1000000,
+      "bet": 100,
+      "strategy": "Medium, clear four lanes, then collect",
+      "expected": 0.97,
+      "observed": 0.97027951,
+      "standardError": 0.001164622854627434,
+      "stakeTotal": 100000000,
+      "payoutTotal": 97027951
     }
   ]
 }

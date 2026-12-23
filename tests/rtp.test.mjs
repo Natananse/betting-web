@@ -15,6 +15,7 @@ for (const game of [
   'hilo',
   'wheel',
   'coinflip',
+  'hen-road',
 ]) {
   test(`${game} returns its specified RTP over one million production rounds`, async () => {
     const result = await simulate(game)

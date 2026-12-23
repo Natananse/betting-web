@@ -4,7 +4,7 @@ All stakes and payouts use whole play coins. RTP is the long-run ratio of total 
 
 ## Run a game and its tests
 
-Start the platform with `npm install` and `npm run dev`. Select a game from the lobby. The individual games live in `server/games/`. Their mechanical rule tests live in `tests/<game>.test.mjs`. For example, `node --test tests/mines.test.mjs` runs the Mines rule tests, and `npm run test:rtp -- mines` runs one million independent Mines rounds. Use `npm test` to run every server suite, including the twelve million-round tests. `npm run test:rtp -- --output=reports/rtp.json` regenerates the admin report from the current code.
+Start the platform with `npm install` and `npm run dev`. Select a game from the lobby. The individual games live in `server/games/`. Their mechanical rule tests live in `tests/<game>.test.mjs`. For example, `node --test tests/mines.test.mjs` runs the Mines rule tests, and `npm run test:rtp -- mines` runs one million independent Mines rounds. Use `npm test` to run every server suite, including the thirteen million-round tests. `npm run test:rtp -- --output=reports/rtp.json` regenerates the admin report from the current code.
 
 ## Skybound shared flights
 
@@ -36,6 +36,7 @@ Click a game's implementation to see its server rules, public result, private st
 | [Hi-Lo](../server/games/hilo.mjs) | [Tests](../tests/hilo.test.mjs) | 97.0000% | 96.9798% |
 | [Wheel](../server/games/wheel.mjs) | [Tests](../tests/wheel.test.mjs) | 97.0000% | 97.1224% |
 | [Coinflip](../server/games/coinflip.mjs) | [Tests](../tests/coinflip.test.mjs) | 97.0000% | 97.0964% |
+| [Hen Road](../server/games/hen-road.mjs) | [Tests](../tests/hen-road.test.mjs) | 97.0000% | 97.0280% |
 
 ## Payout models
 
@@ -51,3 +52,4 @@ Click a game's implementation to see its server rules, public result, private st
 - **Hi-Lo.** Each draw is uniform among ranks 1–13. Ace is low and ties lose. For current rank `r`, higher succeeds with probability `(13 − r) / 13` and lower with `(r − 1) / 13`. The first correct guess pays 0.97 divided by its probability. Later correct guesses divide the accumulated multiplier by the next success probability. A multiplier reaching 1,000× triggers collection of the full earned amount.
 - **Wheel.** The twenty equal sectors have gross multipliers summing to 19.4, yielding 97% RTP.
 - **Coinflip.** Either side wins with probability 1/2 and a match returns 1.94 times the stake.
+- **Hen Road.** Each hop independently clears a lane with probability `p` of 9/10 on Easy, 4/5 on Medium, 2/3 on Hard or 1/2 on Expert. Timing has no effect. A hit pays zero. After `k` safe hops, collecting pays `0.97 / p^k` times the stake. The chance of reaching that lane is `p^k`, so the expected return is 97% at every lane. Players can collect after any safe hop, and the game collects automatically at lane 12. The simulation uses Medium and collects after four safe hops.

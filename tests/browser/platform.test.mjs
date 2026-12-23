@@ -150,7 +150,7 @@ test(
       await page.locator('[data-do="logout"]').waitFor()
       await page.goto(url + '/#/admin')
       await page.locator('[data-do="reports"]').click()
-      await page.waitForFunction(() => document.querySelectorAll('.tool-table tbody tr').length === 12)
+      await page.waitForFunction(() => document.querySelectorAll('.tool-table tbody tr').length === 13)
       await page.locator('[data-do="stats"]').click()
       await page.getByText('Neon Dice', { exact: true }).waitFor()
       await page.goto(url + '/#/lobby')
