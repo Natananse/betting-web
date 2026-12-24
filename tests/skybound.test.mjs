@@ -34,7 +34,7 @@ async function fixture(t, { persistent = false, first = firstSeed, second = seco
   const now = () => clock.ms
   const seeds = [first, second, '5'.repeat(64), '6'.repeat(64)]
   const newSeed = () => {
-    const seed = seeds.shift()
+    const seed = seeds.shift() ?? clock.ms.toString(16).padStart(64, '0')
     return { seed, hash: hashSeed(seed) }
   }
   const dir = persistent ? mkdtempSync(join(tmpdir(), 'eat-skybound-')) : null
@@ -120,6 +120,10 @@ test(
     assert.deepEqual(waiting.mine, [])
     assert.equal(waiting.bets.length, 1)
     assert.equal(waiting.betCount, 1)
+    assert.equal(waiting.paidCount, 0)
+    assert.equal(waiting.totalPayout, 0)
+    assert.equal(waiting.previous, null)
+    assert.deepEqual(waiting.top, [])
     assert.equal(waiting.bets[0].mine, false)
     assert.equal(waiting.bets[0].bet, 200)
     assert.equal(waiting.bets[0].autoCashout, undefined)
@@ -139,6 +143,8 @@ test(
     assert.equal(tick.multiplier, 1.66)
     assert.equal(tick.multiplier, (await owner.room()).multiplier)
     assert.equal(tick.bets, undefined)
+    assert.equal(tick.top, undefined)
+    assert.equal(tick.previous, undefined)
     await observer.room(action('cashout', ticket), 404)
     const closed = once(socket, 'close')
     socket.send('write')
@@ -150,6 +156,65 @@ test(
     assert.equal((await revoked)[0], 1008)
   }
 )
+
+test('Skybound totals include bets outside the live feed and rankings use only finished flights', async (t) => {
+  const { client, clock } = await fixture(t)
+  const owner = client()
+  const { user } = await owner.guest()
+  const { id, startsAt, mine } = await owner.room(bet(1, 1, 500, 1.5))
+  // Push the largest cash-out beyond the 50 most recent public rows.
+  for (let i = 0; i < 25; i++) {
+    const player = client()
+    await player.guest()
+    await player.room(bet(id, 1, 100, 1.5))
+    await player.room(bet(id, 2, 100, 3))
+  }
+  clock.ms = startsAt + 5000
+  const live = await owner.room()
+  assert.equal(live.bets.length, 50)
+  assert.equal(live.betCount, 51)
+  assert.equal(live.paidCount, 26)
+  assert.equal(live.totalPayout, 4500)
+  assert.deepEqual(live.top, [])
+
+  clock.ms = startsAt + 8000
+  const ended = await owner.room()
+  assert.equal(ended.top.length, 20)
+  assert.equal(ended.top[0].mine, true)
+  assert.equal(ended.top[0].payout, 750)
+  assert.equal(ended.top[1].payout, 150)
+  assert.equal(ended.paidCount, 26)
+  assert.equal(ended.previous, null)
+
+  clock.ms += 3000
+  const observer = client()
+  await observer.guest()
+  const next = await observer.room()
+  assert.equal(next.totalPayout, 0)
+  assert.deepEqual(next.previous, {
+    id, betCount: 51, paidCount: 26, totalPayout: 4500, bets: ended.bets,
+  })
+  assert.deepEqual(next.top[0], {
+    flightId: id, player: user.name, mine: false, slot: 1, bet: 500, cashout: 1.5, payout: 750,
+  })
+  for (const secret of [user.id, mine[0].id, secondSeed])
+    assert.ok(!JSON.stringify(next).includes(secret))
+  await observer.room(bet(next.id, 1, 400, 3))
+  clock.ms = next.startsAt + 14000
+  const latest = await owner.room()
+  assert.deepEqual(latest.top.slice(0, 2).map((b) => b.flightId), [next.id, id])
+  assert.equal(latest.top[1].mine, true)
+  // Once flight 21 ends, the first flight has fallen out of the results window.
+  for (let i = 3; i <= 21; i++) {
+    clock.ms += 90000
+    const boarding = await owner.room()
+    assert.equal(boarding.id, i)
+  }
+  clock.ms += 90000
+  const later = await owner.room()
+  assert.equal(later.recent.length, 20)
+  assert.deepEqual(later.top.map((b) => b.flightId), [next.id])
+})
 
 test('Skybound settles two independent slots once, including an auto target exactly at the bust', async (t) => {
   const { client, clock } = await fixture(t)
@@ -319,6 +384,7 @@ test('Skybound tracks the same slot in adjacent flights independently', async (t
   clock.ms = startsAt + 11000
   const waiting = await player.room()
   assert.deepEqual(waiting.mine, [next])
+  assert.equal(waiting.previous.bets[0].mine, true)
   clock.ms = waiting.startsAt + 14000
   const ended = await player.room()
   assert.equal(ended.recent[0].bust, 3.78)

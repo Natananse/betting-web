@@ -3,9 +3,16 @@ import { api, t } from '../shell'
 export type FlightResult = { id: number; bust: number; hash: string; seed: string }
 type Wager = { slot: number; bet: number; cashout: number | null; payout: number | null }
 type Ticket = Wager & { id: string; flightId: number; autoCashout: number | null }
-export type Room = {
-  now: number
+export type PublicBet = Wager & { player: string; mine: boolean }
+type FlightBets = {
   id: number
+  betCount: number
+  paidCount: number
+  totalPayout: number
+  bets: PublicBet[]
+}
+export type Room = FlightBets & {
+  now: number
   phase: 'betting' | 'flying' | 'ended'
   startsAt: number
   multiplier: number
@@ -13,8 +20,8 @@ export type Room = {
   nextHash: string
   balance: number
   recent: FlightResult[]
-  betCount: number
-  bets: (Wager & { player: string; mine: boolean })[]
+  previous: FlightBets | null
+  top: (PublicBet & { flightId: number })[]
   mine: Ticket[]
   history: Ticket[]
 }

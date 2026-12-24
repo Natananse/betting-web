@@ -211,14 +211,26 @@ export function createSkybound(db, wallet, { now = Date.now, newSeed = randomSee
   const history = db.prepare(
     details + ' AND payout IS NOT NULL ORDER BY settled_at DESC,rowid DESC LIMIT 20'
   )
-  const feed =
-    db.prepare(`SELECT b.user_id, u.name AS player, b.slot, b.bet, b.cashout/100.0 AS cashout, b.payout
-    FROM skybound_bets b JOIN users u ON u.id=b.user_id WHERE b.flight_id=?
-    ORDER BY b.created_at DESC,b.rowid DESC LIMIT 50`)
-  const count = db.prepare('SELECT COUNT(*) AS n FROM skybound_bets WHERE flight_id=?')
+  const publicFields = 'b.user_id, u.name AS player, b.slot, b.bet, b.cashout/100.0 AS cashout, b.payout'
+  const feed = db.prepare(`SELECT ${publicFields} FROM skybound_bets b JOIN users u ON u.id=b.user_id
+    WHERE b.flight_id=? ORDER BY b.created_at DESC,b.rowid DESC LIMIT 50`)
+  const totals = db.prepare(`SELECT COUNT(*) AS betCount, COUNT(cashout) AS paidCount,
+    COALESCE(SUM(payout),0) AS totalPayout FROM skybound_bets WHERE flight_id=?`)
+  const winners = db.prepare(`SELECT b.flight_id AS flightId, ${publicFields}
+    FROM skybound_bets b JOIN users u ON u.id=b.user_id
+    WHERE b.flight_id BETWEEN ? AND ? AND b.payout>0
+    ORDER BY b.payout DESC,b.flight_id DESC,b.rowid DESC LIMIT 20`)
   const reveals = 'SELECT id, bust/100.0 AS bust, hash, seed FROM skybound_flights'
-  const recent = db.prepare(reveals + ' WHERE id<? ORDER BY id DESC LIMIT 20')
+  const recent = db.prepare(reveals + ' WHERE id<=? ORDER BY id DESC LIMIT 20')
   const next = db.prepare('SELECT hash FROM skybound_flights WHERE id=?')
+
+  // Completed flights cannot change. Refresh their feeds only as a flight ends
+  // or the next countdown begins, and apply ownership flags per viewer below.
+  let previous = null
+  let completed
+  function publicBets(rows, userId) {
+    return rows.map(({ user_id, ...bet }) => ({ ...bet, mine: user_id === userId }))
+  }
 
   function result(id) {
     if (!Number.isSafeInteger(id) || !next.get(id)) throw failure(404, 'Flight not found')
@@ -246,7 +258,7 @@ export function createSkybound(db, wallet, { now = Date.now, newSeed = randomSee
   function frame({ flight, phase, multiplier, at } = advance()) {
     const { id, hash, starts_at: startsAt } = flight
     const version = id + '/' + phase + '/' + revision
-    let common, bets
+    let common, bets, prior, top
     function view(userId, previousVersion) {
       const progress = {
         now: at,
@@ -258,19 +270,31 @@ export function createSkybound(db, wallet, { now = Date.now, newSeed = randomSee
       if (previousVersion === version) return { type: 'tick', ...progress }
       // Query room data once across viewers. Private fields are per owner.
       if (!common) {
+        const last = phase === 'ended' ? id : id - 1
+        if (completed?.id !== last) {
+          const flights = recent.all(last)
+          const ranked = flights.length ? winners.all(flights.at(-1).id, last) : []
+          completed = { id: last, recent: flights, top: ranked }
+        }
+        if (id > 1 && previous?.id !== id - 1)
+          previous = { id: id - 1, ...totals.get(id - 1), bets: feed.all(id - 1) }
         common = {
           startsAt,
           hash,
           nextHash: next.get(id + 1).hash,
-          recent: recent.all(phase === 'ended' ? id + 1 : id),
-          betCount: count.get(id).n,
+          recent: completed.recent,
+          ...totals.get(id),
         }
         bets = feed.all(id)
+        prior = previous
+        top = completed.top
       }
       return {
         ...progress,
         ...common,
-        bets: bets.map(({ user_id, ...bet }) => ({ ...bet, mine: user_id === userId })),
+        bets: publicBets(bets, userId),
+        previous: prior && { ...prior, bets: publicBets(prior.bets, userId) },
+        top: publicBets(top, userId),
         mine: mine.all(userId, id, id + 1),
         history: history.all(userId),
       }
