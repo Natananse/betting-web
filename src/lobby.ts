@@ -76,6 +76,9 @@ function categories() {
   </div></nav>`
 }
 
+// The Aviator listing is an alternate entry to the local Skybound room.
+const launchRoute = (tile: LobbyTile) => tile.id === 'aviator' ? tile.id : tile.launchId
+
 function tileCard(tile: LobbyTile) {
   const name = esc(displayName(tile))
   const picture = tile.launchId
@@ -83,9 +86,12 @@ function tileCard(tile: LobbyTile) {
     : `src="${esc(tile.image)}"`
   const face = `<span class="shelf-cover"><img ${picture} width="150" height="150" loading="lazy" decoding="async" alt="">${tile.isNew ? `<span class="new-badge">${t('NEW', 'አዲስ')}</span>` : ''}</span>
     <span class="shelf-caption">${name}</span>`
-  if (!tile.launchId) return `<article class="shelf-card"><button type="button" data-tile="${esc(tile.id)}" title="${name}">${face}</button></article>`
+  const route = launchRoute(tile)
+  if (!route) return `<article class="shelf-card"><button type="button" data-tile="${esc(tile.id)}" title="${name}">${face}</button></article>`
+  const link = `<a href="#/game/${esc(route)}" title="${name}">${face}</a>`
+  if (!tile.launchId) return `<article class="shelf-card">${link}</article>`
   const saved = state.favorites.has(tile.launchId)
-  return `<article class="shelf-card" data-local-game="${esc(tile.launchId)}"><a href="#/game/${esc(tile.launchId)}" title="${name}">${face}</a>
+  return `<article class="shelf-card" data-local-game="${esc(tile.launchId)}">${link}
     <button type="button" class="shelf-fav" data-fav="${esc(tile.launchId)}" aria-pressed="${saved}" aria-label="${esc(dictionary().favorites)} · ${name}">${icon('heart', 15)}</button></article>`
 }
 
@@ -163,7 +169,8 @@ export function mountLobby(root: HTMLElement, actions: LobbyActions) {
     drawShelves()
   }
   function showTile(tile: LobbyTile) {
-    if (tile.launchId) { location.hash = '/game/' + tile.launchId; return }
+    const route = launchRoute(tile)
+    if (route) { location.hash = '/game/' + route; return }
     const original = tile.localGameId && byId(tile.localGameId)
     const relatedLink = original
       ? `<a class="primary" href="#/game/${esc(original.id)}">${t('Play local game', 'የአካባቢ ጨዋታ ይጫወቱ')} · ${esc(state.lang === 'am' ? original.am : original.name)}</a>`
