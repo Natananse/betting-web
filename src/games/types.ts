@@ -49,8 +49,8 @@ export type ScreenState = {
 }
 export type ScreenGame = {
   fields: Field[]
-  tones: (round: Round) => number[]
-  mount: (root: HTMLElement, showDialog: (html: string) => void) => (data: ScreenState) => void
+  tones?: (round: Round) => number[]
+  mount: (root: HTMLElement, showDialog: (html: string) => void, signal: AbortSignal) => (data: ScreenState) => void
 }
 export type Translate = (en: string, am: string) => string
 export function esc(v: unknown) {

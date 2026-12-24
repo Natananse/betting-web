@@ -33,7 +33,8 @@ export async function mountGame(root: HTMLElement, id: string, ctx: Context) {
     root = document.createElement('div')
     ctx.app.replaceChildren(root)
   }
-  const renderScreen = 'mount' in g ? g.mount(root, ctx.showDialog) : null
+  const screen = new AbortController()
+  const renderScreen = 'mount' in g ? g.mount(root, ctx.showDialog, screen.signal) : null
   const title = (ix ? byId(id)?.am : byId(id)?.name) ?? id
   let rules: View | undefined
   let options: View = Object.fromEntries(g.fields.map((f) => [f.key, structuredClone(f.initial)]))
@@ -122,7 +123,8 @@ export async function mountGame(root: HTMLElement, id: string, ctx: Context) {
   function tone() {
     if (!sound || !round || stopped || !root.isConnected) return
     try {
-      const notes = 'tones' in g ? g.tones(round) : [round.payout ? 660 : 330]
+      const notes = 'mount' in g ? g.tones?.(round) : [round.payout ? 660 : 330]
+      if (!notes?.length) return
       const a = new AudioContext()
       notes.forEach((hz, i) => {
         const o = a.createOscillator()
@@ -386,6 +388,7 @@ export async function mountGame(root: HTMLElement, id: string, ctx: Context) {
   connect()
   return () => {
     stopped = true
+    screen.abort()
     clearTimeout(retry)
     ws?.close()
     window.removeEventListener('online', draw)
