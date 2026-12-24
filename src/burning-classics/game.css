@@ -1,0 +1,284 @@
+.game-burning-classics {
+  --bar: clamp(55px, 7.6dvh, 70px);
+  --gold: #ffdb80;
+  --bronze: #b56324;
+  color: #f5f6f7;
+  font-size: clamp(14px, .87vw, 16px);
+  font-variant-numeric: tabular-nums;
+  background: #161a20;
+  min-height: 100dvh;
+}
+.bc-intro {
+  position: fixed;
+  z-index: 2;
+  inset: var(--bar) 0 0;
+  width: 100%;
+  height: calc(100dvh - var(--bar));
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: #161a20;
+}
+.bc-intro img { width: min(510px, 100vw, 100dvh - var(--bar)); display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .bc-intro { animation: bc-open 1.68s ease both; }
+  @keyframes bc-open { 0%, 87% { opacity: 1; } 100% { opacity: 0; } }
+}
+.bc-machine {
+  --width: min(95vw, max(590px, 103dvh), 1130px);
+  min-height: calc(100dvh - var(--bar));
+  padding: .6dvh 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #270206 url('/art/burning-classics/backdrop.webp') center / 100% 100% no-repeat;
+}
+.bc-machine h1 { width: min(79vw, 75dvh, 810px); margin-bottom: .7dvh; }
+.bc-machine h1 img { width: 100%; display: block; }
+.bc-cabinet {
+  position: relative;
+  width: var(--width);
+  aspect-ratio: 1.88;
+  filter: drop-shadow(0 8px 13px #120001aa);
+}
+.bc-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.bc-reels {
+  position: absolute;
+  inset: 9% 4%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: #21050a;
+}
+.bc-reel {
+  overflow: hidden;
+  border-right: 2px solid #9e5425;
+  box-shadow: inset 0 0 32px #050001;
+}
+.bc-reel:last-child { border: none; }
+.bc-strip { height: 100%; }
+.bc-reel img {
+  display: block;
+  width: 100%;
+  height: calc(100% / 3);
+  object-fit: contain;
+  padding: 3%;
+  user-select: none;
+}
+.bc-reel .bc-match {
+  background-color: #7b2212;
+  box-shadow: inset 0 0 0 2px #ffe076, inset 0 0 20px #db5300;
+  border-radius: 10%;
+}
+.bc-message {
+  min-height: clamp(36px, 5.6dvh, 58px);
+  display: flex;
+  align-items: center;
+  color: #ffe9ad;
+  font-size: clamp(14px, 2.1dvh, 22px);
+  font-weight: 850;
+  text-shadow: 0 2px 4px #310308;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.bc-controls {
+  width: var(--width);
+  display: grid;
+  grid-template-columns: 1.1fr 1fr .9fr 1.1fr;
+  align-items: center;
+  gap: 3%;
+  padding: clamp(8px, 1.3dvh, 16px) 2%;
+  border: 2px solid var(--bronze);
+  border-radius: clamp(18px, 2vw, 32px);
+  background: #290408ef;
+  box-shadow: inset 0 0 0 3px #500e0c, inset 0 0 24px #150001, 0 5px 18px #100004a8;
+}
+.bc-machine button { padding: 0; transition: filter .16s, transform .16s; }
+.bc-machine button:enabled:hover { filter: brightness(1.23); }
+.bc-machine button:enabled:active { transform: scale(.96); }
+.bc-bet, .bc-win { text-align: center; }
+.bc-bet label, .bc-win span {
+  display: block;
+  margin-bottom: 5px;
+  font-size: clamp(12px, 1.5dvh, 16px);
+  color: var(--gold);
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+.bc-step, .bc-win strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: clamp(38px, 5.3dvh, 60px);
+  font-size: clamp(19px, 3dvh, 30px);
+  font-weight: 800;
+  border-radius: 12px;
+  border: 1px solid #87451d;
+  background: #150306;
+}
+.bc-win strong { color: #ffe299; text-shadow: 0 0 14px #c04a0a; }
+.bc-step button { color: var(--gold); width: 24%; height: 100%; font-size: 1.05em; flex: none; }
+.bc-step input {
+  min-width: 0;
+  width: 52%;
+  appearance: textfield;
+  text-align: center;
+  color: white;
+  font-weight: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.bc-step input::-webkit-inner-spin-button, .bc-step input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.bc-presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.bc-presets button {
+  min-height: clamp(30px, 3.9dvh, 43px);
+  border: 1px solid var(--bronze);
+  border-radius: 10px;
+  font-size: clamp(14px, 1.9dvh, 20px);
+  font-weight: 700;
+  color: #ffd992;
+  background: #4c100e;
+}
+.bc-presets button[aria-pressed=true] { color: #350909; background: #ffca63; border-color: #ffeaab; }
+.bc-machine .bc-spin {
+  aspect-ratio: 600 / 261;
+  width: 100%;
+  background: url('/art/burning-classics/button.webp') center / contain no-repeat;
+  color: #fff4c5;
+  text-shadow: 0 2px 4px #6d0000, 0 1px 1px #7e1700;
+  font: 900 clamp(23px, min(4.15dvh, 4.15vw), 45px) 'DM Sans', 'Noto Sans Ethiopic', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .025em;
+  padding-bottom: 1%;
+}
+:lang(am) .bc-machine .bc-spin { font-size: clamp(17px, 3.2dvh, 33px); }
+.bc-machine footer {
+  width: var(--width);
+  margin-top: 1dvh;
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 32px);
+  font-weight: 650;
+  font-size: 14px;
+  color: #ffedc5;
+  text-shadow: 0 1px 4px black;
+}
+.bc-machine footer button { display: flex; align-items: center; gap: 7px; min-height: 38px; }
+.bc-machine footer .ico { color: var(--gold); }
+.bc-machine .game-notice { color: #ffc9a3; margin: 0 0 0 auto; font-weight: 500; }
+.bc-machine .game-error:empty { display: none; }
+.bc-machine .game-error { padding: 8px 12px; background: #26060a; border-radius: 8px; }
+.bc-machine [data-retry] { text-decoration: underline; }
+.bc-proof code { display: block; overflow-wrap: anywhere; margin: 8px 0 16px; color: #ffd389; }
+.bc-proof input { display: block; width: 100%; margin-top: 8px; padding: 8px; }
+.bc-paytable, .bc-history { width: 100%; border-collapse: collapse; text-align: right; font-size: 13px; }
+:is(.bc-paytable, .bc-history) :is(th,td) { padding: 5px 0; border-bottom: 1px solid #ffffff19; }
+:is(.bc-paytable, .bc-history) :is(th,td):first-child { text-align: left; }
+.bc-paytable img, .bc-special img { width: 40px; vertical-align: middle; }
+.bc-special { display: flex; align-items: center; margin: 12px 0; gap: 14px; }
+.bc-history td { padding-block: 11px; }
+.bc-history a, .bc-breakdown summary, .bc-lines summary { color: #ffcd69; cursor: pointer; }
+.bc-breakdown, .bc-lines { margin: 18px 0; }
+.bc-breakdown div { padding-top: 6px; }
+.bc-breakdown small { display: block; color: #bec7d8; }
+.bc-lines > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 12px 6px; margin: 14px 0; }
+.bc-lines span { display: flex; gap: 4px; justify-content: flex-end; align-items: center; }
+.bc-lines small { display: grid; grid-template-columns: repeat(5, 8px); gap: 2px; }
+.bc-lines i { background: #3a4050; height: 8px; }
+.bc-lines .on { background: var(--gold, #ffcd69); }
+
+@media (max-width: 800px), (max-height: 695px) {
+  .bc-machine { --width: min(96vw, max(522px, 99dvh)); }
+  .bc-machine h1 { width: min(86vw, 66dvh); }
+  .bc-controls { gap: 2%; padding: 8px 2%; }
+  .bc-step, .bc-win strong { font-size: clamp(16px, 2.4vw, 21px); }
+  .bc-machine footer { gap: 12px; font-size: 12px; }
+  .bc-machine .game-notice { font-size: 11px; }
+}
+@media (max-width: 655px) {
+  .game-burning-classics { --bar: 50px; }
+  .bc-machine { --width: min(98vw, 79dvh); padding: 3dvh 0; }
+  .bc-machine h1 { width: min(96vw, 68dvh); margin-bottom: 3.6dvh; }
+  .bc-cabinet { aspect-ratio: 1.32; }
+  .bc-reel { border-width: 1px; box-shadow: inset 0 0 13px #080000; }
+  .bc-reel img { padding: 1px; }
+  .bc-message { min-height: 7dvh; font-size: 15px; }
+  .bc-controls {
+    width: calc(var(--width) - 22px);
+    grid-template-columns: 1.1fr 1fr;
+    grid-template-areas: "bet win" "presets spin";
+    gap: 14px;
+    padding: 16px;
+  }
+  .bc-bet { grid-area: bet; }
+  .bc-presets { grid-area: presets; }
+  .bc-presets button { min-height: 34px; }
+  .bc-win { grid-area: win; }
+  .bc-spin { grid-area: spin; }
+  .bc-machine footer { width: 100%; flex-wrap: wrap; justify-content: center; gap: 0 14px; margin-top: 1.4dvh; }
+  .bc-machine footer button { gap: 4px; }
+  .bc-machine .game-notice { text-align: center; width: 100%; margin: 4px 0 0; font-size: 12px; }
+}
+@media (max-width: 365px) {
+  .bc-controls { padding: 10px; gap: 8px; }
+  .bc-machine footer { gap: 0 8px; font-size: 11px; }
+  .bc-machine footer .ico { width: 15px; }
+  .bc-machine .bc-spin { font-size: 20px; }
+}
+@media (max-height: 660px) and (min-width: 656px) {
+  .bc-machine { padding: 5px 0; }
+  .bc-machine h1 { width: min(53dvh, 50vw); }
+  .bc-machine footer { margin-top: 0; }
+  .bc-message { min-height: 30px; }
+}
+@media (max-aspect-ratio: 1/1) {
+  .bc-machine { background-image: url('/art/burning-classics/portrait.webp'); }
+}
+@media (max-width: 655px) and (max-height: 730px) {
+  .bc-machine { padding: 4px 0; }
+  .bc-machine h1 { margin-bottom: 6px; }
+  .bc-message { min-height: 32px; }
+  .bc-controls { gap: 8px; padding: 9px; }
+  .bc-machine footer { margin-top: 3px; }
+  .bc-machine .game-notice { margin: 0; }
+  .bc-cabinet { aspect-ratio: 1.56; }
+}
+@media (max-height: 545px) and (min-aspect-ratio: 4/3) {
+  .game-burning-classics { --bar: 45px; }
+  .bc-machine {
+    --width: min(61vw, 114dvh);
+    display: grid;
+    grid-template-areas: "title controls" "reels controls" "tip controls" "foot foot" "error error";
+    grid-template-columns: var(--width) min(32vw, 60dvh);
+    grid-template-rows: auto auto auto auto auto;
+    column-gap: 2vw;
+    justify-items: center;
+    align-content: center;
+    padding: 4px 0;
+  }
+  .bc-machine h1 { grid-area: title; margin: 0; width: min(36vw, 65dvh); }
+  .bc-cabinet { grid-area: reels; }
+  .bc-message { grid-area: tip; min-height: 24px; font-size: 12px; }
+  .bc-controls {
+    grid-area: controls;
+    grid-template-areas: "bet" "presets" "win" "spin";
+    grid-template-columns: 100%;
+    width: 100%;
+    gap: 1.6dvh;
+    padding: 2.2dvh 3dvh;
+  }
+  .bc-bet label, .bc-win span { margin: 0; font-size: 10px; }
+  .bc-step, .bc-win strong { height: 9dvh; font-size: 16px; }
+  .bc-presets button { min-height: 7.4dvh; font-size: 12px; }
+  .bc-machine .bc-spin { width: min(100%, 41dvh); margin: auto; font-size: 6dvh; }
+  .bc-machine .game-error { grid-area: error; margin: 0; padding: 0; }
+  .bc-machine footer { grid-area: foot; width: 100%; margin: 0; gap: 10px; font-size: 11px; background: #200404bf; padding: 0 8px; border-radius: 10px; }
+  .bc-machine footer button { min-height: 32px; gap: 4px; }
+  .bc-machine .game-notice { width: auto; margin: 0 0 0 auto; font-size: 10px; }
+}
