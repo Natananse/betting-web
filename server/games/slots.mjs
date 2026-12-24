@@ -39,7 +39,7 @@ function bestLine(sequence) {
     while (count < 5 && (sequence[count] === symbol || sequence[count] === 5)) count++
     const multiplier = paytable[symbol][count - 3]
     if (multiplier && (!best || multiplier > best.multiplier))
-      best = { symbol: symbols[symbol], count, multiplier }
+      best = { symbol, count, multiplier }
   }
   return best
 }
@@ -51,7 +51,7 @@ const lookup = Array.from({ length: 7 ** 5 }, (_, key) => {
   }
   return bestLine(sequence)
 })
-function spin(rng) {
+function spin(rng, symbols) {
   const grid = [],
     reels = [],
     lines = []
@@ -75,14 +75,15 @@ function spin(rng) {
     for (let reel = 0; reel < 5; reel++) key = key * 7 + grid[reel][rows[reel]]
     const win = lookup[key]
     if (win) {
-      lines.push({ line: i + 1, ...win })
+      lines.push({ line: i + 1, ...win, symbol: symbols[win.symbol] })
       multiplier += win.multiplier
     }
   }
   return { reels, lines, scatters, multiplier: multiplier / paylines.length }
 }
-export default {
-  rules: {
+// Both games share the numeric line lookup. Only the public symbol names differ.
+export function createSlots(id, symbols, description) {
+  const rules = {
     symbols,
     weights,
     paylines,
@@ -90,22 +91,30 @@ export default {
     freeSpins: 8,
     minimumScatters: 3,
     retrigger: false,
-  },
-  id: 'slots',
-  rtp: 0.960143290655199,
-  description:
-    'Five reels and 20 fixed paylines. Wilds substitute for regular symbols. Three scatters award eight free spins.',
-  start({ bet, rng }) {
-    const base = spin(rng),
-      bonusSpins = []
-    let multiplier = base.multiplier
-    if (base.scatters >= 3)
-      for (let i = 0; i < 8; i++) {
-        const free = spin(rng)
-        bonusSpins.push(free)
-        multiplier += free.multiplier
-      }
-    const view = { ...base, baseMultiplier: base.multiplier, bonusSpins, multiplier }
-    return { state: {}, view, done: true, payout: coins(bet * multiplier, rng) }
-  },
+  }
+  return {
+    id,
+    rules,
+    rtp: 0.960143290655199,
+    description,
+    start({ bet, rng }) {
+      const base = spin(rng, symbols),
+        bonusSpins = []
+      let multiplier = base.multiplier
+      if (base.scatters >= rules.minimumScatters)
+        for (let i = 0; i < rules.freeSpins; i++) {
+          const free = spin(rng, symbols)
+          bonusSpins.push(free)
+          multiplier += free.multiplier
+        }
+      const view = { ...base, baseMultiplier: base.multiplier, bonusSpins, multiplier }
+      return { state: {}, view, done: true, payout: coins(bet * multiplier, rng) }
+    },
+  }
 }
+
+export default createSlots(
+  'slots',
+  symbols,
+  'Five reels and 20 fixed paylines. Wilds substitute for regular symbols. Three scatters award eight free spins.',
+)
