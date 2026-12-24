@@ -9,6 +9,7 @@ for (const game of [
   'plinko',
   'keno',
   'slots',
+  'burning-classics',
   'roulette',
   'blackjack',
   'limbo',

@@ -89,6 +89,32 @@ test('Mines active round survives reload and duplicate reveals settle only once'
   assert.equal(wallet.balance(uid), results[0].round.payout)
   assert.equal((await http('/rounds/' + b.round.id + '/verify')).valid, true)
 })
+test('Burning Classics has independent history, favorites and verifiable play-coin settlements', async (t) => {
+  const { http, url, cookie } = await service(t)
+  const game = 'burning-classics'
+  const { rules } = await http('/games/' + game + '/rules')
+  assert.ok(rules.paytable.seven)
+  const favorite = await fetch(url + '/api/favorites/' + game, {
+    method: 'PUT',
+    headers: { cookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ favorite: true }),
+  })
+  assert.deepEqual((await favorite.json()).games, [game])
+  const commit = await http('/fairness/commit', {})
+  const body = {
+    game, requestId: randomUUID(), bet: 50, options: {}, clientSeed: 'fruit', commitId: commit.id,
+  }
+  assert.equal((await http('/rounds', { ...body, options: { freeSpins: 8 } })).status, 400)
+  const { round, balance } = await http('/rounds', body)
+  assert.equal(round.status, 'settled')
+  assert.equal(round.game, game)
+  assert.equal(balance, 9950 + round.payout)
+  assert.equal((await http('/rounds', body)).round.id, round.id)
+  assert.deepEqual((await http('/history?game=' + game)).rounds, [round])
+  assert.deepEqual((await http('/history?game=slots')).rounds, [])
+  assert.deepEqual((await http('/recent')).games, [game])
+  assert.equal((await http('/rounds/' + round.id + '/verify')).valid, true)
+})
 test('Hen Road resumes a safe hop and settles duplicate collection requests once', async (t) => {
   const { http, db } = await service(t)
   const { rules } = await http('/games/hen-road/rules')

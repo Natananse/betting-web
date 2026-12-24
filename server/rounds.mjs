@@ -14,6 +14,7 @@ const optionsFor = {
   plinko: ['rows', 'risk'],
   keno: ['picks'],
   slots: [],
+  'burning-classics': [],
   roulette: ['type', 'numbers', 'index'],
   blackjack: [],
   limbo: ['target'],

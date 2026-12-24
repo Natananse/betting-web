@@ -9,6 +9,7 @@ const settings = {
   plinko: { rows: 16, risk: 'high' },
   keno: { picks: [1, 6, 18, 30, 39] },
   slots: {},
+  'burning-classics': {},
   roulette: { type: 'split', numbers: [0, 3] },
   blackjack: {},
   limbo: { target: 2.53 },

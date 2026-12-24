@@ -143,6 +143,17 @@
       "standardError": 0.001164622854627434,
       "stakeTotal": 100000000,
       "payoutTotal": 97027951
+    },
+    {
+      "game": "burning-classics",
+      "rounds": 1000000,
+      "bet": 100,
+      "strategy": "20 lines, all awarded spins included",
+      "expected": 0.960143290655199,
+      "observed": 0.96293234,
+      "standardError": 0.0018972579018024446,
+      "stakeTotal": 100000000,
+      "payoutTotal": 96293234
     }
   ]
 }

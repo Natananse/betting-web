@@ -4,6 +4,7 @@ import crash from './crash.mjs'
 import plinko from './plinko.mjs'
 import keno from './keno.mjs'
 import slots from './slots.mjs'
+import burningClassics from './burning-classics.mjs'
 import roulette from './roulette.mjs'
 import blackjack from './blackjack.mjs'
 import limbo from './limbo.mjs'
@@ -18,6 +19,7 @@ export const games = {
   plinko,
   keno,
   slots,
+  'burning-classics': burningClassics,
   roulette,
   blackjack,
   limbo,
