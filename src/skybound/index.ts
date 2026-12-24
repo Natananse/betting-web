@@ -1,68 +1,37 @@
 import { api, dictionary, esc, format, state, t } from '../shell'
-import { coin, icon } from '../icons'
+import { icon } from '../icons'
 import { followRoom, verifyFlight, type Room, type FlightResult } from './room'
 import { createScene, scenery } from './scene'
 import { bindTicket, ticket, type TicketAction } from './ticket'
+import { betLog, renderLog } from './log'
 import './skybound.css'
+import { arcadeHeader } from '../arcade-header'
 
 function page() {
-  const d = dictionary()
   const help = t('How to play', 'አጨዋወት')
-  const fairness = t('Fairness', 'ፍትሃዊነት')
+  const history = t('Recent flights', 'የቅርብ ጊዜ በረራዎች')
+  const sceneryLabel = t('Mountain scenery', 'የተራራ ገጽታ')
   return `<main class="skybound">
-    <header class="sb-header">
-      <a href="#/lobby" class="sb-back" aria-label="${d.home}">${icon('left', 21)}<span>${
-    d.home
-  }</span></a>
-      <h1 aria-label="Skybound"><svg viewBox="0 0 50 34" aria-hidden="true">
-        <path fill="currentColor" d="M2 9 49 1 30 32l-3-15L2 9Zm14 6 8 3 2 10-5-5z"/>
-        <path fill="#f57c16" d="M27 17 49 1 17 14Z"/>
-      </svg>SKY<span>BOUND</span></h1>
-      <a href="#/wallet" class="sb-wallet" title="${
-        d.balance
-      }">${coin}<strong id="top-balance">${format(state.me!.balance)}</strong>${icon('down', 14)}</a>
-      <button type="button" data-act="lang" aria-label="${d.lang}">${icon('globe')}<span>${
-    state.lang === 'am' ? 'አማ' : 'EN'
-  }</span></button>
-      <button type="button" data-sound aria-label="${t('Sound', 'ድምፅ')}"></button>
-      <button type="button" data-help aria-label="${help}">${icon('info')}<span>${help}</span></button>
-    </header>
+    ${arcadeHeader()}
+    <div class="sb-bar">
+      <h1><img src="/art/skybound-title.webp" alt="Skybound"></h1>
+      <span class="sb-live"></span>
+      <button data-scenery aria-pressed="false" title="${sceneryLabel}" aria-label="${sceneryLabel}">
+        <img src="/art/thumbs/skybound.webp" alt="">
+      </button>
+      <button data-help title="${help}" aria-label="${help}">${icon('info', 20)}</button>
+    </div>
     <div class="sb-wrap">
-      <div class="sb-recent">
-        ${icon('history', 19)}<strong>${t('Recent flights', 'የቅርብ ጊዜ በረራዎች')}</strong>
-        <div class="sb-results"></div>
-        <button data-fair aria-label="${fairness}" disabled>${icon(
-    'shield',
-    17
-  )}<span>${fairness}</span></button>
+      <div class="sb-recent" aria-label="${history}">
+        <div class="sb-results" id="sb-results"></div>
+        <button data-history aria-label="${history}" aria-controls="sb-results" aria-expanded="false" title="${history}">${icon('history', 18)}</button>
       </div>
-      <section class="sb-stage" aria-label="${t('Live flight', 'የቀጥታ በረራ')}">
-        ${scenery}
-        <div class="sb-live"><i></i><span></span></div>
-        ${
-          document.fullscreenEnabled
-            ? `<button data-full aria-label="${t('Full screen', 'ሙሉ ማያ')}">${icon(
-                'expand',
-                17
-              )}</button>`
-            : ''
-        }
-      </section>
-      <div class="sb-controls">${ticket(1)}${ticket(2)}</div>
-      <section class="sb-log">
-        <div class="sb-tabs">
-          <button data-tab="live" aria-pressed="true">${t(
-            'Live bets',
-            'የቀጥታ ውርርዶች'
-          )} <span>0</span></button>
-          <button data-tab="mine" aria-pressed="false">${t('My bets', 'ውርርዶቼ')}</button>
-          <small>18+ &nbsp; · &nbsp; ${d.noCash}</small>
-        </div>
-        <div class="sb-rows"></div>
-      </section>
-      <footer><a href="#/lobby">eat<span>.</span>bet</a> 18+ &nbsp; · &nbsp; ${
-        d.noCash
-      }<a href="#/responsible">${d.responsible}</a></footer>
+      <section class="sb-stage" aria-label="${t('Live flight', 'የቀጥታ በረራ')}">${scenery}</section>
+      <div class="sb-controls">
+        ${ticket(1)}${ticket(2)}
+        <button type="button" class="sb-fold" aria-expanded="true"></button>
+      </div>
+      ${betLog()}
     </div>
   </main>`
 }
@@ -84,50 +53,25 @@ function howToPlay() {
     <strong>99% RTP · 18+</strong><p>${dictionary().noCash}</p>`
 }
 
-function logRows(data: Room, personal: boolean) {
-  const d = dictionary()
-  const entries = personal ? data.history : data.bets
-  if (!entries.length)
-    return `<p>${
-      personal ? d.noHistory : t('No bets on this flight yet.', 'በዚህ በረራ እስካሁን ውርርድ የለም።')
-    }</p>`
-  return `<table><thead><tr>
-    <th>${personal ? t('Flight', 'በረራ') : d.name}</th><th>${d.bet}</th>
-    <th>${t('Cash-out', 'መሰብሰቢያ')}</th><th>${d.payout}</th></tr></thead>
-    <tbody>${entries
-      .map((b) => {
-        const owner =
-          'player' in b
-            ? b.mine
-              ? t('You', 'እርስዎ')
-              : esc(b.player)
-            : `<button data-flight="${b.flightId}">#${b.flightId} ↗</button>`
-        return `<tr><td>${owner}</td><td>${format(b.bet)}</td>
-        <td>${b.cashout ? b.cashout.toFixed(2) + '×' : '—'}</td>
-        <td class="${b.payout ? 'sb-paid' : ''}">${
-          b.payout === null ? '—' : format(b.payout)
-        }</td></tr>`
-      })
-      .join('')}</tbody></table>`
-}
-
 export function mountSkybound(root: HTMLElement, url: string, showDialog: (html: string) => void) {
   root.innerHTML = page()
   const board = root.querySelector<HTMLElement>('.skybound')!
   const find = <T extends HTMLElement = HTMLElement>(s: string) => board.querySelector<T>(s)!
   const scene = createScene(find('.sb-stage'))
   const soundButton = find('[data-sound]')
-  const live = find('.sb-live span')
+  const live = find('.sb-live')
   const results = find('.sb-results')
-  const rows = find('.sb-rows')
+  const log = find('.sb-log')
+  const second = find('[data-slot="2"]')
+  const fold = find<HTMLButtonElement>('.sb-fold')
+  const history = find<HTMLButtonElement>('[data-history]')
+  const background = find('[data-scenery]')
   const d = dictionary()
   const title = t('Flight', 'በረራ')
   const hashes = new Map<number, string>()
   let room: Room | undefined
   let connected = false
   let stopped = false
-  let personal = false
-  let lastLog = ''
   let sound = localStorage.getItem('eat.sound') === 'on'
   let audio: AudioContext | undefined
 
@@ -148,21 +92,42 @@ export function mountSkybound(root: HTMLElement, url: string, showDialog: (html:
     tone.stop(audio.currentTime + 0.26)
   }
   setSound()
-  function updateLog() {
-    if (!room) return
-    const data = JSON.stringify(personal ? room.history : room.bets)
-    if (data === lastLog) return
-    lastLog = data
-    rows.innerHTML = logRows(room, personal)
+  function setScenery(mountains: boolean) {
+    background.setAttribute('aria-pressed', String(mountains))
+    scene.changeScenery(mountains)
+  }
+  setScenery(localStorage.getItem('eat.skybound.mountains') === 'on')
+
+  function showSecond(show: boolean) {
+    second.hidden = !show
+    fold.setAttribute('aria-expanded', String(show))
+    fold.title = show ? t('Hide second bet', 'ሁለተኛ ውርርድ ደብቅ') : t('Add second bet', 'ሁለተኛ ውርርድ ጨምር')
+    fold.setAttribute('aria-label', fold.title)
+    fold.textContent = show ? '−' : '+'
+  }
+  showSecond(true)
+  function expandHistory(open: boolean) {
+    history.setAttribute('aria-expanded', String(open))
+    results.classList.toggle('sb-expanded', open)
+  }
+  board.onkeydown = (event) => {
+    if (event.key === 'Escape' && results.classList.contains('sb-expanded')) {
+      expandHistory(false)
+      history.focus()
+    }
+  }
+  board.onpointerdown = (event) => {
+    if (!(event.target as Element).closest('.sb-recent')) expandHistory(false)
   }
   function chips(data: Room) {
+    history.disabled = !data.recent.length
     results.innerHTML = data.recent.length
       ? data.recent
           .map(
             (f) => `<button data-flight="${f.id}" title="${title} #${f.id}"
-          class="${f.bust >= 10 ? 'sb-gold' : f.bust >= 2 ? 'sb-purple' : ''}">${f.bust.toFixed(
+          class="${f.bust >= 10 ? 'sb-pink' : f.bust >= 2 ? 'sb-purple' : ''}">${f.bust.toFixed(
               2
-            )}×</button>`
+            )}x</button>`
           )
           .join('')
       : `<span>${t('Waiting for the first result', 'የመጀመሪያውን ውጤት በመጠበቅ ላይ')}</span>`
@@ -183,14 +148,18 @@ export function mountSkybound(root: HTMLElement, url: string, showDialog: (html:
       state.me.balance = data.balance
       window.dispatchEvent(new Event('account-update'))
     }
+    if (!room || room.bets !== data.bets) {
+      renderLog(log, data)
+      const booked = data.mine.some(bet => bet.slot === 2 && bet.payout === null)
+      if (booked && second.hidden) showSecond(true)
+      fold.disabled = booked
+    }
     room = data
     connected = true
     live.textContent = title + ' #' + data.id
     find<HTMLButtonElement>('[data-fair]').disabled = false
-    find('[data-tab="live"] span').textContent = format(data.betCount)
     scene.update(data)
     for (const render of tickets) render(data)
-    updateLog()
   }
   function disconnect() {
     if (!connected && live.textContent) return
@@ -275,15 +244,24 @@ export function mountSkybound(root: HTMLElement, url: string, showDialog: (html:
       playTone(520)
     }
     if (data.tab) {
-      personal = data.tab === 'mine'
       for (const tab of board.querySelectorAll('[data-tab]'))
         tab.setAttribute('aria-pressed', String(tab === button))
-      lastLog = ''
-      updateLog()
+      if (room) renderLog(log, room)
+      find('.sb-rows').scrollTop = 0
+    }
+    if (button === fold) showSecond(second.hidden)
+    if (button === history) expandHistory(!results.classList.contains('sb-expanded'))
+    if (button === background) {
+      const mountains = button.getAttribute('aria-pressed') !== 'true'
+      localStorage.setItem('eat.skybound.mountains', mountains ? 'on' : 'off')
+      setScenery(mountains)
     }
     if (data.help !== undefined) showDialog(howToPlay())
     if (data.fair !== undefined) fairness()
-    if (data.flight) void proof(Number(data.flight))
+    if (data.flight) {
+      expandHistory(false)
+      void proof(Number(data.flight))
+    }
     if (data.full !== undefined) {
       const change = document.fullscreenElement
         ? document.exitFullscreen()

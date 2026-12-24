@@ -1,4 +1,4 @@
-import { coin } from '../icons'
+import { icon } from '../icons'
 import { format, t } from '../shell'
 import type { Room } from './room'
 
@@ -8,32 +8,31 @@ export type TicketAction = { flightId: number; slot: number } & (
 )
 
 export function ticket(slot: number) {
-  const name = t('Bet', 'ውርርድ') + ' ' + slot
+  const bet = t('Bet', 'ውርርድ')
   const auto = t('Auto cash-out', 'ራስ-ሰር መሰብሰቢያ')
-  return `<form class="sb-ticket" data-slot="${slot}" aria-label="${name}">
+  return `<form class="sb-ticket" data-slot="${slot}" aria-label="${bet} ${slot}">
     <fieldset disabled>
-      <div class="sb-ticket-head">
-        <strong>${name}</strong>
-        <label class="sb-auto"><input type="checkbox" role="switch" name="auto"><i></i>${auto}</label>
-        <label class="sb-target"><input name="target" type="number" inputmode="decimal" min="1.01" max="1000"
-          step="0.01" value="2.00" required disabled aria-label="${t(
-            'Target multiplier',
-            'የታለመ ብዜት'
-          )}">×</label>
+      <div class="sb-modes">
+        <label><input type="radio" name="mode" value="manual" checked><span>${bet}</span></label>
+        <label><input type="radio" name="mode" value="auto" aria-label="${auto}"><span>${t('Auto', 'ራስ-ሰር')}</span></label>
       </div>
       <div class="sb-stake">
-        <button type="button" data-delta="-10" aria-label="${t('Decrease bet', 'ውርርድ ቀንስ')}">−</button>
-        <input name="stake" type="number" inputmode="numeric" min="1" max="10000" required value="100"
+        <button type="button" data-delta="-1" aria-label="${t('Decrease bet', 'ውርርድ ቀንስ')}">−</button>
+        <input name="stake" type="number" inputmode="numeric" min="1" max="10000" required value="4.00"
           aria-label="${t('Bet amount', 'የውርርድ መጠን')}">
-        <button type="button" data-delta="10" aria-label="${t('Increase bet', 'ውርርድ ጨምር')}">+</button>
+        <button type="button" data-delta="1" aria-label="${t('Increase bet', 'ውርርድ ጨምር')}">+</button>
       </div>
-      <div class="sb-quick">${[10, 50, 100, 500]
+      <div class="sb-quick">${[4, 10, 40, 100]
         .map((n) => `<button type="button" data-amount="${n}">${n}</button>`)
         .join('')}</div>
+      <label class="sb-target" hidden>${auto}
+        <input name="target" type="number" inputmode="decimal" min="1.01" max="1000"
+          step="0.01" value="2.00" required disabled aria-label="${t('Target multiplier', 'የታለመ ብዜት')}">×
+      </label>
     </fieldset>
     <button class="sb-submit" type="submit" disabled>
-      <b></b><span>${coin}<span class="sb-amount"></span></span>
-      <small>${t('Next flight', 'ቀጣይ በረራ')} →</small>
+      <b></b><span><span class="sb-amount"></span> <em>${t('coins', 'ሳንቲም')}</em></span>
+      <small>${t('Next flight', 'ቀጣይ በረራ')} ${icon('right', 14)}</small>
     </button>
     <div class="sb-error" role="alert"></div>
   </form>`
@@ -44,7 +43,8 @@ export function bindTicket(form: HTMLFormElement, submit: (data: TicketAction) =
   const fields = form.querySelector('fieldset')!
   const stake = form.elements.namedItem('stake') as HTMLInputElement
   const target = form.elements.namedItem('target') as HTMLInputElement
-  const auto = form.elements.namedItem('auto') as HTMLInputElement
+  const auto = form.querySelector<HTMLInputElement>('[value="auto"]')!
+  const manual = form.querySelector<HTMLInputElement>('[value="manual"]')!
   const button = form.querySelector<HTMLButtonElement>('.sb-submit')!
   const amount = button.querySelector<HTMLElement>('.sb-amount')!
   const label = button.querySelector('b')!
@@ -53,6 +53,10 @@ export function bindTicket(form: HTMLFormElement, submit: (data: TicketAction) =
   let pending: TicketAction | undefined
   let currentId = ''
   let dismissed = ''
+
+  function displayStake(value: number) {
+    stake.value = value < 1000 ? value.toFixed(2) : String(value)
+  }
 
   function openBet() {
     const bets = room?.mine.filter((b) => b.slot === slot && b.id !== dismissed)
@@ -71,19 +75,21 @@ export function bindTicket(form: HTMLFormElement, submit: (data: TicketAction) =
     // Keep cash-out available even if that reply is lost.
     if (pending?.type === 'bet' && wager?.flightId === pending.flightId) pending = undefined
     if (wager && wager.id !== currentId) {
-      stake.value = String(wager.bet)
-      auto.checked = !!wager.autoCashout
-      if (wager.autoCashout) target.value = wager.autoCashout.toFixed(2)
+      displayStake(wager.bet)
+      if (wager.autoCashout) {
+        auto.checked = true
+        target.value = wager.autoCashout.toFixed(2)
+      } else manual.checked = true
     }
     currentId = wager?.id ?? ''
     target.disabled = !auto.checked
+    target.parentElement!.hidden = !auto.checked
     fields.disabled = !!wager || !!pending || !room
     button.disabled = !room || !!pending || (mode === 'cashout' && room.multiplier < 1.01)
     button.dataset.mode = mode
     const value = Number(stake.value)
-    let display = format(value)
-    let text =
-      room?.phase === 'betting' ? t('Place bet', 'ውርርድ አስገባ') : t('Bet next flight', 'ቀጣዩ በረራ ላይ ተወራረድ')
+    let display = stake.validity.valid ? format(value) + '.00' : '—'
+    let text = t('Bet', 'ውርርድ አስገባ')
     if (wager && room) {
       if (settled) {
         text = wager.cashout
@@ -102,11 +108,16 @@ export function bindTicket(form: HTMLFormElement, submit: (data: TicketAction) =
       }
     }
     label.textContent = pending || !room ? '…' : text
+    button.classList.toggle('sb-queued', mode === 'bet' && !!room && room.phase !== 'betting')
     amount.textContent = display
     for (const quick of form.querySelectorAll<HTMLButtonElement>('[data-amount]'))
       quick.setAttribute('aria-pressed', String(Number(quick.dataset.amount) === value))
   }
 
+  stake.onfocus = () => stake.select()
+  stake.onblur = () => {
+    if (stake.validity.valid) displayStake(Number(stake.value))
+  }
   form.oninput = () => {
     error.textContent = ''
     update(room)
@@ -114,11 +125,10 @@ export function bindTicket(form: HTMLFormElement, submit: (data: TicketAction) =
   form.onclick = (event) => {
     const option = (event.target as Element).closest<HTMLButtonElement>('[data-amount],[data-delta]')
     if (!option || fields.disabled) return
-    stake.value =
-      option.dataset.amount ??
-      String(
-        Math.min(10000, Math.max(1, Math.floor(Number(stake.value)) + Number(option.dataset.delta)))
-      )
+    const next = option.dataset.amount
+      ? Number(option.dataset.amount)
+      : Math.floor(Number(stake.value)) + Number(option.dataset.delta)
+    displayStake(Math.min(10000, Math.max(1, next)))
     error.textContent = ''
     update(room)
   }
