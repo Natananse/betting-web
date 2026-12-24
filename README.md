@@ -24,15 +24,23 @@ Production installs require HTTPS for secure session cookies, PWA installation, 
 
 ## Lobby catalog
 
-The lobby uses a local preview catalog in `src/lobby-catalog.ts`. It defines the game titles, cover images, shelf order, categories, and sample wins. The 14 eat.bet originals have playable local routes. Provider titles open a preview while their catalog and launch API are pending.
+The lobby uses a local preview catalog in `src/lobby-catalog.ts`. It defines the game titles, cover images, shelf order, categories, and sample wins. The 15 eat.bet originals have playable local routes. Provider titles open a preview while their catalog and launch API are pending.
 
 ### Skybound
 
-Open [Skybound](http://localhost:5173/#/game/skybound) from Hot or Crash Games. This original shared flight uses free play coins. The Aviator provider preview links to it. Two different browser profiles can watch the same round with separate wallets.
+Open [Skybound](http://localhost:5173/#/game/skybound) from Hot or Crash Games. This original shared flight uses free play coins. The [Aviator tile](http://localhost:5173/#/game/aviator) also opens this local game directly. Two different browser profiles can watch the same round with separate wallets.
 
-Each flight takes bets for eight seconds. Place up to two bets, with an optional auto cash-out on each. The wallet reserves the coins immediately. Cancel a bet before takeoff for a full refund. Once airborne, collect before the flight ends. A new bet during a flight reserves a place on the next flight. The server uses the time it receives a cash-out, so network delays matter. Automatic targets still work while disconnected. After each result there is a three-second pause.
+Each flight takes bets for eight seconds. Place up to two independent bets. Each panel starts at 4 play coins. Choose **Auto** to set a cash-out multiplier for that bet. The wallet reserves the coins immediately. Cancel a bet before takeoff for a full refund. Once airborne, collect before the flight ends. A new bet during a flight reserves a place on the next flight. The server uses the time it receives a cash-out, so network delays matter. Automatic targets still work while disconnected. After each result there is a three-second pause.
 
-Select **Fairness** for the current and next commitments. Click a recent multiplier, a flight number in **My bets**, or a flight in your wallet to check its result once the flight ends. See [the shared flight rules](docs/game-math.md#skybound-shared-flights) and [Skybound artwork](artwork/skybound.md).
+**All Bets** shows the current flight and **Previous** shows the flight before it. **Top** ranks the 20 largest payouts over the last 20 completed flights. **My bets** lists your 20 latest settlements. The picture beside the flight number switches between the red plane and the mountain scenery.
+
+Select **Provably Fair** for the current and next commitments. Click a recent multiplier, a flight number in **My bets**, or a flight in your wallet to check its result once the flight ends. See [the shared flight rules](docs/game-math.md#skybound-shared-flights) and [Skybound artwork](artwork/skybound.md).
+
+### Burning Classics
+
+Open the **Burning Classics** card under **Hot** or visit [the game](http://127.0.0.1:5173/#/game/burning-classics). Click the opening graphic to skip it. Choose 1–10,000 play coins and press **Spin**. The server splits the bet across 20 fixed lines. Crowns substitute for fruit or sevens. Three or more bells on the paid spin award eight free spins.
+
+**Skip** jumps to the final result. The entire sequence settles in one wallet transaction. **Paytable** shows the line patterns and prizes. **Bet history** shows the latest spin breakdown and verification links. See the [artwork notes](artwork/burning-classics.md) and [game math](docs/game-math.md#payout-models).
 
 ### Hen Road
 
@@ -95,9 +103,9 @@ All API routes use the `/api` prefix. Send JSON for writes. Browser authenticati
 | GET | /skybound/:flightId | Read the seed, commitment and final multiplier after the flight ends |
 | WebSocket | /ws/skybound | Authenticated room snapshots on changes and smaller time, multiplier and balance updates in between |
 
-The shared game accepts `{type:"bet",flightId,slot,bet,autoCashout,requestId}` at `/api/skybound`. Use slot 1 or 2, with a numeric target or null. For `cancel` or `cashout`, send `{type,flightId,slot,betId,requestId}`. The response includes the user's bets under `mine`, their latest 20 settlements under `history`, and up to 50 current public bets. An identical retry returns current state without applying the action again.
+The shared game accepts `{type:"bet",flightId,slot,bet,autoCashout,requestId}` at `/api/skybound`. Use slot 1 or 2, with a numeric target or null. For `cancel` or `cashout`, send `{type,flightId,slot,betId,requestId}`. The response includes the user's bets under `mine`, their latest 20 settlements under `history`, and up to 50 current public bets. Full snapshots also include `previous` and `top`. The current and previous flight totals (`betCount`, `paidCount`, `totalPayout`) cover all bets, even when the feed exceeds 50 rows. An identical retry returns current state without applying the action again.
 
-For the 13 individual games a wager posts `{game,bet,options,clientSeed,commitId,requestId}`. A game action posts `{version,action,requestId}`. Retry an interrupted request with the same body and request ID. A changed body with a reused ID, a consumed commitment, and a stale action version return a conflict. Valid stakes range from 1 to 10,000 whole coins. Blackjack takes even stakes for exact 3:2 payouts.
+For the 14 individual games a wager posts `{game,bet,options,clientSeed,commitId,requestId}`. A game action posts `{version,action,requestId}`. Retry an interrupted request with the same body and request ID. A changed body with a reused ID, a consumed commitment, and a stale action version return a conflict. Valid stakes range from 1 to 10,000 whole coins. Blackjack takes even stakes for exact 3:2 payouts.
 
 For Hen Road, set `game` to `"hen-road"` and `options` to `{"difficulty":"easy"}`, using `easy`, `medium`, `hard` or `expert`. The supported actions are `{"type":"hop"}` and `{"type":"cashout"}`. The public view reports safe lanes cleared, whether a hit occurred and the current multiplier.
 
@@ -120,7 +128,7 @@ node scripts/verify.mjs proof.json YOUR_SAVED_COMMITMENT
 
 ## Games and tests
 
-From a running lobby, open a card or visit `http://localhost:5173/#/game/<id>`. Each row links the authoritative game code and mechanical tests. Run `node --test tests/<id>.test.mjs` for a rule suite. The 13 individual engines also support `npm run test:rtp -- <id>` for a million-round simulation.
+From a running lobby, open a card or visit `http://localhost:5173/#/game/<id>`. Each row links the authoritative game code and mechanical tests. Run `node --test tests/<id>.test.mjs` for a rule suite. The 14 individual engines also support `npm run test:rtp -- <id>` for a million-round simulation.
 
 | Game ID | Source | Tests |
 | --- | --- | --- |
@@ -131,7 +139,8 @@ From a running lobby, open a card or visit `http://localhost:5173/#/game/<id>`. 
 | crash | [Crash](server/games/crash.mjs) | [Multiplier and settlement timing](tests/crash.test.mjs) |
 | plinko | [Plinko](server/games/plinko.mjs) | [Paths, risk and rows](tests/plinko.test.mjs) |
 | keno | [Keno](server/games/keno.mjs) | [Draws, selections and paytables](tests/keno.test.mjs) |
-| slots | [Slots](server/games/slots.mjs) | [Paylines, wilds and free spins](tests/slots.test.mjs) |
+| burning-classics | [Burning Classics](server/games/burning-classics.mjs) | [Fruit symbols, crowns and bonus spins](tests/burning-classics.test.mjs) |
+| slots | [Cherry Circuit](server/games/slots.mjs) | [Paylines, wilds and free spins](tests/slots.test.mjs) |
 | roulette | [Roulette](server/games/roulette.mjs) | [Inside and outside bets](tests/roulette.test.mjs) |
 | blackjack | [Blackjack](server/games/blackjack.mjs) | [Hands, splits, doubles and naturals](tests/blackjack.test.mjs) |
 | limbo | [Limbo](server/games/limbo.mjs) | [Targets and boundaries](tests/limbo.test.mjs) |
@@ -147,7 +156,7 @@ npm run test:rtp -- --output=reports/rtp.json
 
 Browser tests launch Chromium against a temporary, in-memory platform. Install a browser with `npx playwright install chromium` if needed, or point `EAT_CHROMIUM_PATH` at an installed Chrome or Chromium executable. They cover all games on desktop and mobile, the offline lobby, OTP account upgrade, admin reports, interrupted submissions and Crash reconnects.
 
-The server suite tests one million simulated rounds for each of the 13 individual games, plus wallet integrity, server-side action replay, authentication, access controls and the Crash stream. The [math notes](docs/game-math.md) describe the expected RTP, strategies and sampling error. The [RTP report](reports/rtp.json) includes the stake, payout, sample size, estimated error and observed return for each game.
+The server suite tests one million simulated rounds for each of the 14 individual games, plus wallet integrity, server-side action replay, authentication, access controls and the Crash stream. The [math notes](docs/game-math.md) describe the expected RTP, strategies and sampling error. The [RTP report](reports/rtp.json) includes the stake, payout, sample size, estimated error and observed return for each game.
 
 ## Source map
 
@@ -165,6 +174,7 @@ src/
   panels.ts            Account, wallet, fairness, responsible play and admin screens
   i18n/                Language dictionaries
   game.ts, games/      Lazy game shell and individual renderers
+  burning-classics/    Animated reels, paytable and game styles
   hen-road/            Crossing animation, artwork and controls styling
   skybound/            Shared flight client, animation, tickets and flight verification
 public/                Offline shell worker, manifest, local artwork and fonts
