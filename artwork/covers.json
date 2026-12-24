@@ -40,7 +40,8 @@
   {"id":"buffalo-hold-and-win-extreme","title":"Copper Bison","reference":"Buffalo Hold and Win Extreme","group":"slots"},
   {"id":"aztec-gems","title":"Jade Sunstone","reference":"Aztec Gems","group":"slots"},
   {"id":"foxy-hot-20","title":"Amber Vixen 20","reference":"Foxy Hot 20","group":"slots"},
-  {"id":"burning-classics","title":"Emberwood Reels","reference":"Burning Classics","group":"slots"},
+  {"id":"burning-classics","title":"Burning Classics","group":"slots","game":true},
+  {"id":"emberwood-reels","title":"Emberwood Reels","reference":"Burning Classics","group":"slots"},
   {"id":"shining-crown","title":"Starlight Diadem","reference":"Shining Crown","group":"slots"},
   {"id":"sizzling-blaze","title":"Scarlet Sizzle","reference":"Sizzling Blaze","group":"slots"},
 

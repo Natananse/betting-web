@@ -35,6 +35,14 @@ export const games: Game[] = [
   { id: 'dice', name: 'Neon Dice', am: 'ኒዮን ዳይስ', type: 'instant', colour: '#602337' },
   { id: 'plinko', name: 'Pixel Plinko', am: 'ፒክስል ፕሊንኮ', type: 'instant', colour: '#592944' },
   { id: 'keno', name: 'Orbit Keno', am: 'ኦርቢት ኬኖ', type: 'instant', colour: '#263562' },
+  {
+    id: 'burning-classics',
+    name: 'Burning Classics',
+    am: 'በርኒንግ ክላሲክስ',
+    type: 'reels',
+    colour: '#8d131c',
+    searchTerms: ['fruit', 'sevens', 'slots', 'cherries'],
+  },
   { id: 'slots', name: 'Cherry Circuit', am: 'ቼሪ ሰርኪት', type: 'reels', colour: '#541f4f' },
   { id: 'roulette', name: 'Royal Orbit', am: 'ሮያል ሩሌት', type: 'table', colour: '#1d3e3c' },
   { id: 'blackjack', name: 'Midnight Blackjack', am: 'ሚድናይት ብላክጃክ', type: 'table', colour: '#143b37' },
@@ -48,6 +56,7 @@ export const byId = (id: string) => games.find((g) => g.id === id)
 export const originals = new Set([
   'skybound',
   'hen-road',
+  'burning-classics',
   'mines',
   'dice',
   'plinko',
