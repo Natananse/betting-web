@@ -1,0 +1,68 @@
+.sb-header, .sb-header > * { display: flex; align-items: center; }
+.sb-header {
+  height: var(--bar);
+  padding: 0 clamp(14px, 3.3vw, 72px);
+  gap: 12px;
+  background: #12161b;
+  border-bottom: 1px solid #333942;
+  font-weight: 700;
+}
+.sb-header > :is(button, a) {
+  height: min(72%, 50px);
+  min-width: 44px;
+  padding: 0 12px;
+  gap: 10px;
+  justify-content: center;
+  border-radius: 11px;
+  border: 1px solid #323c48;
+  background: #1e242c;
+}
+.sb-header .sb-back, .sb-header .sb-brand, .sb-header [data-full] {
+  background: none;
+  border-color: transparent;
+  padding: 0;
+  font-size: 1.12em;
+}
+.sb-back .ico { transform: rotate(180deg); }
+.sb-header .sb-brand {
+  font-size: 1.85em;
+  font-weight: 900;
+  letter-spacing: -.05em;
+  margin: 0 auto 0 12px;
+  gap: 7px;
+}
+.sb-header .sb-brand span { transform: skew(-6deg); }
+.sb-header .sb-wallet { padding-inline: 16px; font-size: 1.1em; }
+.sb-wallet .ico { color: #24aaff; }
+.sb-wallet span { font-size: .8em; font-weight: 550; color: #acbfd0; }
+.sb-header [data-act=lang], .sb-header [data-sound] { background: #252d37; }
+.sb-header [data-act=bonus] { background: #249bff; color: #071423; border-color: transparent; }
+.sb-header > :is(a, button):hover { filter: brightness(1.22); background-color: #262e37; }
+.sb-header [data-act=bonus]:hover { background: #249bff; }
+@media (max-width: 1160px) {
+  .sb-header { gap: 7px; padding: 0 14px; }
+  .sb-header .sb-brand { margin-left: 5px; }
+  .sb-wallet span { display: none; }
+}
+@media (max-width: 935px) {
+  .sb-header > :is(button, a) { padding: 0 8px; min-width: 36px; height: 38px; gap: 6px; }
+  .sb-header .sb-back span, .sb-header [data-act=bonus] span { display: none; }
+  .sb-header .sb-brand, .sb-header .sb-back, .sb-header [data-full] { padding: 0; }
+  .sb-header .sb-brand { font-size: 24px; }
+}
+@media (max-width: 655px) {
+  .sb-header { gap: 4px; padding: 0 7px; }
+  .sb-header > :is(button, a) { min-width: 32px; height: 34px; border-radius: 8px; }
+  .sb-header .sb-brand { margin-left: 0; font-size: 21px; }
+  .sb-header .sb-brand .brand-icon, .sb-header [href="#/account"], .sb-header [data-act=lang] .ico { display: none; }
+  .sb-header [data-sound] { padding: 0; }
+  .sb-header .sb-wallet { padding: 0 8px; font-size: 14px; }
+  .sb-header .sb-wallet .ico { width: 16px; }
+}
+@media (max-width: 410px) {
+  .sb-header [data-act=bonus] { display: none; }
+}
+@media (max-width: 355px) {
+  .sb-header [data-full] { display: none; }
+  .sb-header .sb-wallet .ico { display: none; }
+}
