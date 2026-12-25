@@ -68,4 +68,48 @@ The project’s Chromium suite covered the production build because the desktop 
 
 Set `BC_QA_DIR` to a local screenshot directory when running `npm run test:browser` to refresh the production captures. All 35 browser tests and 79 server tests passed. No P0–P2 findings remain open.
 
+# Bingo
+
+## Source and visual checks
+
+Both supplied images measure 1920 × 1080. Cropping the browser content at (63, 220) gives an 1857 × 860 reference at 1× density. The Chromium suite used the same viewport, first while loading and then at ball 4 of 20. The comparison pairs the reference above the local build, with additional native-size crops of the ball, board and ticket feed.
+
+- The loading comparison preserves the charcoal and teal background, cropped ball marked 80, and centered loading status. The eat.bet header, play coins and translated Bingo name are intentional. Browser tooltips and desktop controls are outside the game.
+- The 1375 px room uses 343, 606 and 400 px columns separated by 13 px gaps. The first row of numbers starts 278 px below the header. The 90 px ball and the 36 px previous balls align with the reference. Roboto Condensed and DSEG7 keep the grid and counter distinct. The [artwork notes](artwork/bingo.md) cover the image sources and typography.
+- The public feed and chat use real activity. The comparison uses isolated guest tickets and messages to test a busy room. The test seed produced a fourth ball of 47. The reference shows 15. Separate empty-room captures checked the instructions and composer when no one else is present.
+- The live board highlights called balls, matches and active selections. The red and blue frequency indicators use actual history after five completed draws. Players can prepare a ticket for the following round while the draw is running.
+
+## Findings and fixes
+
+- **P2, fixed — incoming ball.** The first animation could enter the header while rotating into place. It now starts smaller and lower, with its motion contained inside the caller. The second full comparison and ball crop confirmed clearance.
+- **P2, fixed — timing.** The initial polling implementation could display calls at uneven intervals. A read-only stream now sends personalized snapshots on changes and synchronized calls once per second, with HTTP recovery. Two Chromium sessions displayed the same fourth ball.
+
+## Responsive and interaction checks
+
+The 390 × 844 phone view keeps all 80 numbers and the stake controls together above the ticket list and chat. The 320 × 640, 768 × 1024 and 1366 × 768 checks used Amharic and a five-digit stake. All fit without horizontal scrolling.
+
+The browser test exercised lobby navigation, quick pick, the ten-number limit, cancellation, refund, reload, chat, likes, placement lock during a draw, history, results, wallet verification and language switching. The game recorded no console errors. Direct Chrome attachment was unavailable. The project Chromium suite rendered the production app. Set `BINGO_QA_DIR` to a local directory when running `npm run test:browser` to recreate the captures.
+
+All 86 server tests and 36 browser tests passed. No unresolved P0–P2 findings remain.
+
+# Buffalo Hold and Win Extreme
+
+## Reference and scope
+
+The supplied 1920 × 1080 screenshot shows an opening screen. The browser content starts at (63, 220) and measures 1857 × 860. The 70 px header sits above a 1717 × 790 game scene with 70 px side margins. The Chromium test captured this viewport at 1× density. The comparison pairs the supplied page above the local opening, with native-size crops of the title and the right-hand boards.
+
+The horned title, sunset, two angled panels, three tiers of prizes and captions line up in the paired view. The eat.bet navigation, wallet and daily bonus replace the host controls. The live two-second progress indicator advances independently of the screenshot. The opening omits the publisher logo. See [asset sources](artwork/buffalo.md).
+
+The screenshot stops before play. The local game uses a full wheel with sector labels from the server, four straight-on boards and a labeled prize preview. The right side clears on the first spin and shows the actual coin locations. A fixed pointer indicates the winning sector. The [local rules](docs/game-math.md#buffalo-hold-and-win-extreme) define the wheel, bonus and payouts.
+
+## Findings and verification
+
+- **P2, fixed — opening scene.** The first comparison revealed a horizontal seam across the ground below the captions. The revised opening uses ground strips from the supplied scene. A second comparison at 1857 × 860 and a crop of the bottom 147 px confirmed consistent lighting across the join.
+- **P2, fixed — wheel lettering.** One HOLD label appeared upside down when the wheel was idle. Both now use the same alignment as the numeric sectors. The captured HOLD result shows an upright label at the pointer. Moving the jackpot panels slightly higher leaves the horns clear.
+- **P1, fixed — small screens.** The initial landscape layout made the labels and controls too small at phone width. Portrait mode now stacks a single prize strip, the wheel, the four boards and the controls. The 390 × 844 and 320 × 640 captures show the complete game. The Amharic checks at 768 × 1024, 844 × 390, 320 × 568 and 390 × 844 keep a five-digit stake and Spin in view without horizontal scrolling. The 1366 × 768 laptop retains the side-by-side scene.
+
+The isolated Chromium test covers intro timeout and skip, sound, paytable probabilities, invalid stakes, stake limits, client seed, actual wallet settlement, history verification, lobby reentry and reduced motion. The fixed bonus sequence misses once, adds a Mini, resets the counter and ends after three more misses. It pays 251 on a stake of 10 with one submission. There were no console errors. Direct Chrome attachment was unavailable.
+
+Set `BUFFALO_QA_DIR` when running `npm run test:browser` to save captures. The review used `/tmp/buffalo-qa/` with `comparison.jpg`, `focus.jpg`, `boards.jpg`, `bottom.jpg`, `machine.png`, `hold.png`, `result.png` and the phone and tablet captures. All 94 server tests and 37 browser tests passed. No unresolved P0–P2 findings remain.
+
 final result: passed

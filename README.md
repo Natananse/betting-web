@@ -24,7 +24,7 @@ Production installs require HTTPS for secure session cookies, PWA installation, 
 
 ## Lobby catalog
 
-The lobby uses a local preview catalog in `src/lobby-catalog.ts`. It defines the game titles, cover images, shelf order, categories, and sample wins. The 15 eat.bet originals have playable local routes. Provider titles open a preview while their catalog and launch API are pending.
+The lobby uses a local preview catalog in `src/lobby-catalog.ts`. It defines the game titles, cover images, shelf order, categories, and sample wins. The 17 eat.bet originals have playable local routes. Provider titles open a preview while their catalog and launch API are pending.
 
 ### Skybound
 
@@ -36,11 +36,25 @@ Each flight takes bets for eight seconds. Place up to two independent bets. Each
 
 Select **Provably Fair** for the current and next commitments. Click a recent multiplier, a flight number in **My bets**, or a flight in your wallet to check its result once the flight ends. See [the shared flight rules](docs/game-math.md#skybound-shared-flights) and [Skybound artwork](artwork/skybound.md).
 
+### Bingo
+
+Open [Bingo](http://127.0.0.1:5173/#/game/bingo) in **Hot** or **Keno & Spin**. This shared game uses the 80-number board shown in the reference. Choose 1–10 numbers or press **Quick pick** for five. Enter 1–10,000 play coins and choose **Place ticket**. Up to five tickets can enter a draw. Cancel a ticket in **My Tickets** for a full refund during the 20-second countdown.
+
+Everyone sees the same 20 balls, one per second. A five-second results period follows. During a draw, you can prepare a selection for the next round. You still need to submit the ticket when betting opens. **History** lists your settled tickets. **Results** shows completed draws and verification links. See [the Bingo rules and payout math](docs/game-math.md#bingo-shared-draws) and [artwork notes](artwork/bingo.md).
+
+Room chat keeps the last 40 messages in memory until the server restarts. Everyone in the room can read the messages. Players appear under masked aliases.
+
 ### Burning Classics
 
 Open the **Burning Classics** card under **Hot** or visit [the game](http://127.0.0.1:5173/#/game/burning-classics). Click the opening graphic to skip it. Choose 1–10,000 play coins and press **Spin**. The server splits the bet across 20 fixed lines. Crowns substitute for fruit or sevens. Three or more bells on the paid spin award eight free spins.
 
 **Skip** jumps to the final result. The entire sequence settles in one wallet transaction. **Paytable** shows the line patterns and prizes. **Bet history** shows the latest spin breakdown and verification links. See the [artwork notes](artwork/burning-classics.md) and [game math](docs/game-math.md#payout-models).
+
+### Buffalo Hold and Win Extreme
+
+Open [Buffalo](http://127.0.0.1:5173/#/game/buffalo) from **Hot** or **Slots**. The full boards show a prize preview. Enter 1–10,000 play coins and choose **Spin** to clear the preview, turn the wheel and collect one to three coins on four boards. Numbered coins pay in units of one twentieth of the bet. The wheel multiplies their sum. Mini, Major and Grand pay 25×, 100× and 1,000× the whole bet separately.
+
+**HOLD** keeps the coins and gives three free respins. Every new coin restores all three tries. **Skip** reveals the same settled round immediately. **Paytable** explains the calculation and coin probabilities. **Bet history** includes a breakdown and a verification link for each spin. The screenshot shows the opening artwork. The [payout model](docs/game-math.md#buffalo-hold-and-win-extreme) and [interactive artwork](artwork/buffalo.md) were designed for this local game.
 
 ### Hen Road
 
@@ -73,6 +87,7 @@ The Node server uses Express, WebSockets, Node crypto and SQLite in WAL mode. Mu
 | fairness_commits | Secret seed, SHA-256 commitment, monotonic nonce, owner and consumption flag. One outstanding commitment per user |
 | rounds | User, game, bet, total stake, options, commitment, client seed, private and public states, RNG cursor, version, payout and settlement timestamps |
 | requests, actions | Request fingerprints and authenticated action transcripts. Unique request IDs and round versions prevent repeated charges or settlements |
+| bingo_rounds, bingo_tickets, bingo_requests | Scheduled draws, tickets, settlements and request IDs |
 | skybound_flights, skybound_bets, skybound_requests | Shared schedule, committed outcome, two reserved bets per player per flight, settlements and idempotent actions |
 | favorites, play_sessions | Saved games and daily active time across sessions |
 | admin_audit | Append-only actor, target, reason, amount, key and timestamp for administrative changes |
@@ -99,13 +114,19 @@ All API routes use the `/api` prefix. Send JSON for writes. Browser authenticati
 | GET | /admin/users, /admin/stats, /admin/rtp | User search, observed game totals and simulation reports |
 | POST | /admin/users/:id/adjust, /admin/users/:id/ban | Audited adjustment or restriction |
 | WebSocket | /ws/crash | Authenticated same-origin multiplier and settlement stream |
+| GET, POST | /bingo | Read a room snapshot or submit or cancel a ticket |
+| GET | /bingo/:id | Read the draw, seed and commitment for a completed round |
+| WebSocket | /ws/bingo | Read-only shared calls and personalized ticket updates |
+| GET, POST | /bingo-chat | Read messages or post a message or reaction |
 | GET, POST | /skybound | Read the current shared flight or place, cancel or collect a bet |
 | GET | /skybound/:flightId | Read the seed, commitment and final multiplier after the flight ends |
 | WebSocket | /ws/skybound | Authenticated room snapshots on changes and smaller time, multiplier and balance updates in between |
 
-The shared game accepts `{type:"bet",flightId,slot,bet,autoCashout,requestId}` at `/api/skybound`. Use slot 1 or 2, with a numeric target or null. For `cancel` or `cashout`, send `{type,flightId,slot,betId,requestId}`. The response includes the user's bets under `mine`, their latest 20 settlements under `history`, and up to 50 current public bets. Full snapshots also include `previous` and `top`. The current and previous flight totals (`betCount`, `paidCount`, `totalPayout`) cover all bets, even when the feed exceeds 50 rows. An identical retry returns current state without applying the action again.
+Bingo accepts `{type:"bet",roundId,bet,picks,requestId}` or `{type:"cancel",roundId,ticketId,requestId}` at `/api/bingo`. Use the same request ID and body to retry a lost response. The room stream sends a full snapshot on entry, ticket changes and phase changes. Between changes it sends the elapsed draw and wallet balance each second. Chat accepts `{text}` up to 160 characters or `{like:id}` to toggle a reaction.
 
-For the 14 individual games a wager posts `{game,bet,options,clientSeed,commitId,requestId}`. A game action posts `{version,action,requestId}`. Retry an interrupted request with the same body and request ID. A changed body with a reused ID, a consumed commitment, and a stale action version return a conflict. Valid stakes range from 1 to 10,000 whole coins. Blackjack takes even stakes for exact 3:2 payouts.
+Skybound accepts `{type:"bet",flightId,slot,bet,autoCashout,requestId}` at `/api/skybound`. Use slot 1 or 2, with a numeric target or null. For `cancel` or `cashout`, send `{type,flightId,slot,betId,requestId}`. The response includes the user's bets under `mine`, their latest 20 settlements under `history`, and up to 50 current public bets. Full snapshots also include `previous` and `top`. The current and previous flight totals (`betCount`, `paidCount`, `totalPayout`) cover all bets, even when the feed exceeds 50 rows. An identical retry returns current state without applying the action again.
+
+For the 15 individual games a wager posts `{game,bet,options,clientSeed,commitId,requestId}`. A game action posts `{version,action,requestId}`. Retry an interrupted request with the same body and request ID. A changed body with a reused ID, a consumed commitment, and a stale action version return a conflict. Valid stakes range from 1 to 10,000 whole coins. Blackjack takes even stakes for exact 3:2 payouts.
 
 For Hen Road, set `game` to `"hen-road"` and `options` to `{"difficulty":"easy"}`, using `easy`, `medium`, `hard` or `expert`. The supported actions are `{"type":"hop"}` and `{"type":"cashout"}`. The public view reports safe lanes cleared, whether a hit occurred and the current multiplier.
 
@@ -128,10 +149,11 @@ node scripts/verify.mjs proof.json YOUR_SAVED_COMMITMENT
 
 ## Games and tests
 
-From a running lobby, open a card or visit `http://localhost:5173/#/game/<id>`. Each row links the authoritative game code and mechanical tests. Run `node --test tests/<id>.test.mjs` for a rule suite. The 14 individual engines also support `npm run test:rtp -- <id>` for a million-round simulation.
+From a running lobby, open a card or visit `http://localhost:5173/#/game/<id>`. Each row links the authoritative game code and mechanical tests. Run `node --test tests/<id>.test.mjs` for a rule suite. The 15 individual engines also support `npm run test:rtp -- <id>` for a million-round simulation.
 
 | Game ID | Source | Tests |
 | --- | --- | --- |
+| bingo | [Bingo](server/bingo.mjs) | [Draws, ticket refunds and payouts](tests/bingo.test.mjs) · [Chat](tests/bingo-chat.test.mjs) |
 | skybound | [Skybound](server/skybound.mjs) | [Shared flights, cash-outs, retries and recovery](tests/skybound.test.mjs) |
 | hen-road | [Hen Road](server/games/hen-road.mjs) | [Crossing, hits and collection](tests/hen-road.test.mjs) |
 | dice | [Dice](server/games/dice.mjs) | [Thresholds and payout](tests/dice.test.mjs) |
@@ -140,6 +162,7 @@ From a running lobby, open a card or visit `http://localhost:5173/#/game/<id>`. 
 | plinko | [Plinko](server/games/plinko.mjs) | [Paths, risk and rows](tests/plinko.test.mjs) |
 | keno | [Keno](server/games/keno.mjs) | [Draws, selections and paytables](tests/keno.test.mjs) |
 | burning-classics | [Burning Classics](server/games/burning-classics.mjs) | [Fruit symbols, crowns and bonus spins](tests/burning-classics.test.mjs) |
+| buffalo | [Buffalo Hold and Win Extreme](server/games/buffalo.mjs) | [Wheel outcomes, jackpots and respins](tests/buffalo.test.mjs) · [Browser](tests/browser/buffalo.test.mjs) |
 | slots | [Cherry Circuit](server/games/slots.mjs) | [Paylines, wilds and free spins](tests/slots.test.mjs) |
 | roulette | [Roulette](server/games/roulette.mjs) | [Inside and outside bets](tests/roulette.test.mjs) |
 | blackjack | [Blackjack](server/games/blackjack.mjs) | [Hands, splits, doubles and naturals](tests/blackjack.test.mjs) |
@@ -156,7 +179,7 @@ npm run test:rtp -- --output=reports/rtp.json
 
 Browser tests launch Chromium against a temporary, in-memory platform. Install a browser with `npx playwright install chromium` if needed, or point `EAT_CHROMIUM_PATH` at an installed Chrome or Chromium executable. They cover all games on desktop and mobile, the offline lobby, OTP account upgrade, admin reports, interrupted submissions and Crash reconnects.
 
-The server suite tests one million simulated rounds for each of the 14 individual games, plus wallet integrity, server-side action replay, authentication, access controls and the Crash stream. The [math notes](docs/game-math.md) describe the expected RTP, strategies and sampling error. The [RTP report](reports/rtp.json) includes the stake, payout, sample size, estimated error and observed return for each game.
+The server suite tests one million simulated rounds for each of the 15 individual games, plus wallet integrity, server-side action replay, authentication, access controls and the Crash stream. The [math notes](docs/game-math.md) describe the expected RTP, strategies and sampling error. The [RTP report](reports/rtp.json) includes the stake, payout, sample size, estimated error and observed return for each game.
 
 ## Source map
 
@@ -166,6 +189,8 @@ server/
   wallet.mjs           Database, wallet, atomic ledger postings
   fairness.mjs         Seed commitments, HMAC word stream, replay
   rounds.mjs           Round lifecycle, transcripts, idempotency
+  bingo.mjs            Shared draws, tickets, cancellations and settlement
+  bingo-chat.mjs       Room messages, presence and reactions
   skybound.mjs         Shared flight clock, room state and reservations
   games/               Individual game engines and public rules
   app.mjs, main.mjs    HTTP routes, Crash WebSocket and process entry point
@@ -174,8 +199,11 @@ src/
   panels.ts            Account, wallet, fairness, responsible play and admin screens
   i18n/                Language dictionaries
   game.ts, games/      Lazy game shell and individual renderers
+  spin-game.ts         Shared spin controls, intro, seed dialog and result lifecycle
+  buffalo/             Bonus wheel, four coin boards, rules and spin history
   burning-classics/    Animated reels, paytable and game styles
   hen-road/            Crossing animation, artwork and controls styling
+  bingo/               Number board, ticket feed, chat and draw verification
   skybound/            Shared flight client, animation, tickets and flight verification
 public/                Offline shell worker, manifest, local artwork and fonts
 scripts/               Development process, proof replay and RTP simulations

@@ -4,13 +4,19 @@ All stakes and payouts use whole play coins. RTP is the long-run ratio of total 
 
 ## Run a game and its tests
 
-Start the platform with `npm install` and `npm run dev`. Select a game from the lobby. The individual games live in `server/games/`. Their mechanical rule tests live in `tests/<game>.test.mjs`. For example, `node --test tests/mines.test.mjs` runs the Mines rule tests, and `npm run test:rtp -- mines` runs one million independent Mines rounds. Use `npm test` to run every server suite, including the fourteen million-round tests. `npm run test:rtp -- --output=reports/rtp.json` regenerates the admin report from the current code.
+Start the platform with `npm install` and `npm run dev`. Select a game from the lobby. The individual games live in `server/games/`. Their mechanical rule tests live in `tests/<game>.test.mjs`. For example, `node --test tests/mines.test.mjs` runs the Mines rule tests, and `npm run test:rtp -- mines` runs one million independent Mines rounds. Use `npm test` to run every server suite, including the fifteen million-round tests. `npm run test:rtp -- --output=reports/rtp.json` regenerates the admin report from the current code.
 
 ## Skybound shared flights
 
 [Skybound](../server/skybound.mjs) uses the Crash multiplier and payout thresholds below. Everyone in the room shares a result. The 99% theoretical return for a fixed auto target follows from the chance of reaching a target `x` being approximately `0.99 / x`. Each of the two slots settles independently against that same result. The [room tests](../tests/skybound.test.mjs) use known seeds and a controlled clock. Skybound runs separately from the individual-game simulations.
 
 The server commits to each flight before accepting bets and releases its seed only after the flight ends. Compare the SHA-256 of the raw seed bytes with the published commitment. Compute HMAC-SHA256 with the raw seed as key and the UTF-8 encoding of `JSON.stringify(["eat.bet/v1","skybound","room",flightId,0])` as message, using a numeric flight ID. Read the first four bytes as an unsigned big-endian integer and divide by 2³² to get `u`. The result in hundredths is `max(100, min(100000, floor(99 / (1 − u))))`. A result of 100 ends immediately. Fractional payouts use a separate rounding draw with the bet ID in place of `"room"`. The browser checks the flight result and any saved commitment. This check does not establish when the server received a manual cash-out.
+
+## Bingo shared draws
+
+[Bingo](../server/bingo.mjs) uses 80 balls and draws 20 without replacement. A ticket selects `k` distinct numbers, where `1 ≤ k ≤ 10`. The probability of matching exactly `h` is `C(20,h) × C(60,k−h) / C(80,k)`. Matches below `ceil(k/4)` pay zero. Subsequent weights begin at 1, triple per extra match and cap at 180. The multiplier is the weight times 0.97 divided by the mean weight for that ticket size. This gives every size a theoretical return of 97%. The [room tests](../tests/bingo.test.mjs) check the probabilities and payouts for all ten sizes.
+
+The room publishes the server seed hash before any ball appears. It samples a partial Fisher–Yates shuffle of 1 through 80 using the existing protocol with game `bingo`, client seed `room` and the round ID as nonce. Everyone sees the same sequence. On settlement, a separate stream keyed by the ticket ID in place of `room` rounds fractional payouts to whole coins. **Verify** checks the seed hash and reproduces the entire ordered draw, comparing against a locally recorded commitment when available.
 
 ## Simulation method
 
@@ -30,6 +36,7 @@ Click a game's implementation to see its server rules, public result, private st
 | [Plinko](../server/games/plinko.mjs) | [Tests](../tests/plinko.test.mjs) | 97.0000% | 97.1048% |
 | [Keno](../server/games/keno.mjs) | [Tests](../tests/keno.test.mjs) | 97.0000% | 96.7994% |
 | [Burning Classics](../server/games/burning-classics.mjs) | [Tests](../tests/burning-classics.test.mjs) | 96.0143% | 96.2932% |
+| [Buffalo Hold and Win Extreme](../server/games/buffalo.mjs) | [Tests](../tests/buffalo.test.mjs) | 96.0000% | 95.7568% |
 | [Cherry Circuit](../server/games/slots.mjs) | [Tests](../tests/slots.test.mjs) | 96.0143% | 96.0087% |
 | [Roulette](../server/games/roulette.mjs) | [Tests](../tests/roulette.test.mjs) | 97.2973% | 97.1708% |
 | [Blackjack](../server/games/blackjack.mjs) | [Tests](../tests/blackjack.test.mjs) | 99.4939% | 99.5416% |
@@ -54,3 +61,13 @@ Click a game's implementation to see its server rules, public result, private st
 - **Wheel.** The twenty equal sectors have gross multipliers summing to 19.4, yielding 97% RTP.
 - **Coinflip.** Either side wins with probability 1/2 and a match returns 1.94 times the stake.
 - **Hen Road.** Each hop independently clears a lane with probability `p` of 9/10 on Easy, 4/5 on Medium, 2/3 on Hard or 1/2 on Expert. Timing has no effect. A hit pays zero. After `k` safe hops, collecting pays `0.97 / p^k` times the stake. The chance of reaching that lane is `p^k`, so the expected return is 97% at every lane. Players can collect after any safe hop, and the game collects automatically at lane 12. The simulation uses Medium and collects after four safe hops.
+
+### Buffalo Hold and Win Extreme
+
+One paid round draws a uniform wheel index, then a uniform count of one, two or three coins. Each coin takes a uniformly selected empty cell from the four 5×3 boards. Each value is independently sampled using the [published weights](../server/games/buffalo.mjs), which sum to one million. The paytable displays the probability per coin. Mini, Major and Grand have weights 511, 50 and 1 respectively.
+
+Clockwise from the top, the 12 equal sectors are 1×, 2×, 5×, HOLD, 1×, 3×, 2×, 4×, 1×, 3×, HOLD and 2×. HOLD uses a multiplier of 1 and grants three free respins. Each respin independently succeeds with probability 1/4, adds one coin on success and resets the counter to three. Three consecutive misses or a full board end the bonus.
+
+The payout before rounding is `bet × (wheel × sum of ordinary values / 20 + sum of jackpot multipliers)`. Each Mini adds 25, Major adds 100 and Grand adds 1,000. For example, a bet of 10 with HOLD, a 2 and a Mini pays 251 coins. The server settles and rounds once for the entire sequence.
+
+The ordinary values contribute an average of 4.0255 / 20 and jackpots contribute 0.018775 per coin before the wheel multiplier. For HOLD with n starting coins, the chance of adding at least k more coins is `(1 − (3/4)³)^k` for 1 ≤ k ≤ 60 − n. Summing those probabilities gives the expected number of extra coins. Averaging the resulting awards across all starting counts and sectors gives 96.0000% RTP. The [exact enumeration test](../tests/buffalo.test.mjs) includes the capacity limit.
