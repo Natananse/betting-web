@@ -9,15 +9,18 @@ import { registerAccounts } from './accounts.mjs'
 import { createWallet, openDatabase, failure } from './wallet.mjs'
 import { createRounds, localDay } from './rounds.mjs'
 import { createSkybound, skyboundGame } from './skybound.mjs'
+import { registerBingoChat } from './bingo-chat.mjs'
+import { bingoGame, createBingo } from './bingo.mjs'
 import { games } from './games/registry.mjs'
 const project = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 // Only the solo engines in games can accept generic /rounds requests.
-const catalog = { ...games, skybound: skyboundGame }
+const catalog = { ...games, skybound: skyboundGame, bingo: bingoGame }
 
 export function createApp({
   db = openDatabase(),
   accountOptions,
   skyboundOptions,
+  bingoOptions,
   rateLimit = 400,
 } = {}) {
   const app = express(),
@@ -60,7 +63,15 @@ export function createApp({
   const { auth, allowPlay, lookupSession, isSessionActive } = registerAccounts(app, db, wallet, {
     ...accountOptions,
     includeSkybound: true,
+    includeBingo: true,
   })
+  registerBingoChat(app, auth)
+  const bingo = createBingo(db, wallet, bingoOptions)
+  app.get('/api/bingo', auth, (req, res) => res.json(bingo.view(req.user.id)))
+  app.get('/api/bingo/:id', auth, (req, res) => res.json(bingo.result(Number(req.params.id))))
+  app.post('/api/bingo', auth, (req, res) =>
+    res.json(bingo.act(req.user.id, req.body, () => allowPlay(req))),
+  )
   const skybound = createSkybound(db, wallet, skyboundOptions)
   app.get('/api/skybound', auth, (req, res) => res.json(skybound.frame().view(req.user.id)))
   app.get('/api/skybound/:flightId', auth, (req, res) =>
@@ -96,7 +107,8 @@ export function createApp({
       if (wallet.balance(id) !== 0) throw failure(409, 'Reset is available at zero coins')
       if (
         db.prepare("SELECT 1 FROM rounds WHERE user_id=? AND status='active'").get(id) ||
-        db.prepare('SELECT 1 FROM skybound_bets WHERE user_id=? AND payout IS NULL').get(id)
+        db.prepare('SELECT 1 FROM skybound_bets WHERE user_id=? AND payout IS NULL').get(id) ||
+        db.prepare('SELECT 1 FROM bingo_tickets WHERE user_id=? AND payout IS NULL').get(id)
       )
         throw failure(409, 'Finish your open rounds before resetting')
       const last = db.prepare('SELECT MAX(id) id FROM ledger WHERE user_id=?').get(id)
@@ -133,15 +145,17 @@ export function createApp({
           `SELECT game FROM (
           SELECT game,created_at FROM rounds WHERE user_id=?
           UNION ALL SELECT 'skybound',created_at FROM skybound_bets WHERE user_id=?
+          UNION ALL SELECT 'bingo',created_at FROM bingo_tickets WHERE user_id=?
         ) GROUP BY game ORDER BY MAX(created_at) DESC`,
         )
-        .all(req.user.id, req.user.id)
+        .all(req.user.id, req.user.id, req.user.id)
         .map((row) => row.game),
     }),
   )
   app.get('/api/history', auth, (req, res) => {
     const game = req.query.game
     if (game === 'skybound') return res.json({ rounds: skybound.walletHistory(req.user.id) })
+    if (game === 'bingo') return res.json({ rounds: bingo.walletHistory(req.user.id) })
     if (game !== undefined && (typeof game !== 'string' || !Object.hasOwn(games, game)))
       throw failure(400, 'Unknown game')
     const rows = game
@@ -156,6 +170,7 @@ export function createApp({
     const history = rows.map(rounds.pack)
     if (!game) {
       history.push(...skybound.walletHistory(req.user.id))
+      history.push(...bingo.walletHistory(req.user.id))
       history.sort((a, b) => b.createdAt - a.createdAt)
     }
     res.json({ rounds: history.slice(0, 50) })
@@ -182,7 +197,7 @@ export function createApp({
       validOrigin = new URL(req.headers.origin).host === req.headers.host
     } catch {}
     if (
-      !['/ws/crash', '/ws/skybound'].includes(req.url) ||
+      !['/ws/crash', '/ws/skybound', '/ws/bingo'].includes(req.url) ||
       !validOrigin ||
       !session ||
       session.user.banned ||
@@ -231,24 +246,28 @@ export function createApp({
           ws.send(message)
     }
   }
-  function refreshSkybound() {
+  function refreshRoom(channel, room) {
     const viewers = [...wss.clients].filter(
-      (ws) => ws.channel === '/ws/skybound' && ws.readyState === WebSocket.OPEN,
+      (ws) => ws.channel === channel && ws.readyState === WebSocket.OPEN,
     )
-    if (!viewers.length) return skybound.tick()
-    const { view, version } = skybound.frame()
+    if (!viewers.length) return room.tick()
+    const { view, version, second } = room.frame()
     for (const ws of viewers) {
       if (!isSessionActive(ws.sessionId)) ws.close(1008, 'Session ended')
-      else if (ws.bufferedAmount >= 16384) ws.skyboundVersion = undefined
-      else {
-        ws.send(JSON.stringify(view(ws.userId, ws.skyboundVersion)))
-        ws.skyboundVersion = version
+      else if (ws.bufferedAmount >= 16384) ws.roomVersion = undefined
+      // Skybound streams every multiplier update. Bingo emits one event per
+      // countdown second or ball, plus immediate updates on ticket changes.
+      else if (second === undefined || ws.roomVersion !== version || ws.roomSecond !== second) {
+        ws.send(JSON.stringify(view(ws.userId, ws.roomVersion)))
+        ws.roomVersion = version
+        ws.roomSecond = second
       }
     }
   }
   const ticker = setInterval(() => {
     refreshCrash()
-    refreshSkybound()
+    refreshRoom('/ws/skybound', skybound)
+    refreshRoom('/ws/bingo', bingo)
   }, 200).unref()
   function close() {
     clearInterval(ticker)

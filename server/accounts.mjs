@@ -11,6 +11,7 @@ const GAME_IDS = new Set([
   'mines',
   'crash',
   'skybound',
+  'bingo',
   'plinko',
   'keno',
   'slots',
@@ -462,6 +463,11 @@ export function registerAccounts(app, db, wallet, options = {}) {
     ${
       options.includeSkybound
         ? "UNION ALL SELECT id,user_id,'skybound',bet,payout,settled_at FROM skybound_bets WHERE payout IS NOT NULL"
+        : ''
+    }
+    ${
+      options.includeBingo
+        ? "UNION ALL SELECT id,user_id,'bingo',bet,payout,settled_at FROM bingo_tickets WHERE payout IS NOT NULL"
         : ''
     }`
   app.get('/api/leaderboard', (req, res) => {
