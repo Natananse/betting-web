@@ -154,6 +154,17 @@
       "standardError": 0.0018972579018024446,
       "stakeTotal": 100000000,
       "payoutTotal": 96293234
+    },
+    {
+      "game": "buffalo",
+      "rounds": 1000000,
+      "bet": 100,
+      "strategy": "All wheel segments, jackpots and HOLD respins included",
+      "expected": 0.96,
+      "observed": 0.9575675,
+      "standardError": 0.0018721817694893645,
+      "stakeTotal": 100000000,
+      "payoutTotal": 95756750
     }
   ]
 }

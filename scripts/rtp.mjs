@@ -49,6 +49,7 @@ const cases = {
   coinflip: [{ side: 'heads' }, 'Heads'],
   'hen-road': [{ difficulty: 'medium' }, 'Medium, clear four lanes, then collect'],
   'burning-classics': [{}, '20 lines, all awarded spins included'],
+  buffalo: [{}, 'All wheel segments, jackpots and HOLD respins included'],
 }
 export async function simulate(id, rounds = 1_000_000) {
   const engine = (await import(`../server/games/${id}.mjs`)).default
