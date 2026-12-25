@@ -1,0 +1,390 @@
+@font-face {
+  font-family: 'Bingo Numbers';
+  src: url('/fonts/roboto-condensed-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DSEG7';
+  src: url('/fonts/DSEG7Classic-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+.game-bingo {
+  --bar: clamp(55px, 8.15dvh, 70px);
+  --green: #70d49d;
+  --muted: #a1b0b5;
+  --tile: #333d43;
+  --paper: #212324;
+  --side-gap: clamp(12px, 3.95dvh, 34px);
+  color: #f4f5f5;
+  font-size: clamp(14px, .87vw, 16px);
+  font-variant-numeric: tabular-nums;
+  background: #1c2021;
+  min-height: 100dvh;
+}
+.bi-hall {
+  min-height: calc(100dvh - var(--bar));
+  background: #1c2021 url('/art/bingo/hall.webp') center / 100% 100% no-repeat;
+}
+.bi-loading {
+  position: absolute;
+  inset: var(--bar) 0 0;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-family: Arial, sans-serif;
+}
+.bi-layout {
+  display: grid;
+  max-width: 1375px;
+  margin: 0 auto;
+  gap: 13px;
+  grid-template-columns: minmax(298px, 343fr) minmax(460px, 606fr) minmax(290px, 400fr);
+  font-size: 16px;
+}
+.bi-layout[inert] { visibility: hidden; }
+.bi-layout button { padding: 0; }
+.bi-layout :focus-visible { outline-offset: -2px; }
+.bi-game, .bi-side {
+  min-width: 0;
+  background-color: var(--paper);
+  container-type: inline-size;
+}
+.bi-side, .bi-layout .bi-chat {
+  margin-top: var(--side-gap);
+  height: max(475px, calc(100dvh - var(--bar) - 2 * var(--side-gap)));
+}
+.bi-side {
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px 0 0;
+  padding: 0 10px;
+  height: max(495px, calc(100dvh - var(--bar) - var(--side-gap)));
+}
+.bi-account, .bi-tabs, .bi-filters, .bi-info, .bi-ticket > div:first-child,
+.bi-draft > div:first-child, .bi-result header, .bi-rates > *, .bi-round-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bi-account {
+  min-height: 59px;
+  font-size: 14px;
+  border-bottom: 1px solid #414645;
+}
+.bi-account a {
+  border-radius: 18px;
+  border: 1px solid #7db997;
+  padding: 6px 10px;
+  font-size: 10px;
+  color: #b7c1c3;
+}
+.bi-account b { color: #ffc13a; font-weight: 550; font-size: 14px; }
+.bi-account button { color: var(--green); width: 32px; height: 42px; }
+.bi-tabs {
+  min-height: 35px;
+  border-bottom: 1px solid #373c40;
+  font-family: Arial, sans-serif;
+  font-size: clamp(13px, 4.99cqw, 16px);
+}
+.bi-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  color: var(--green);
+  border-bottom: 2px solid transparent;
+  text-transform: uppercase;
+}
+.bi-tabs button[aria-pressed=true] { border-color: var(--green); }
+.bi-tabs button:last-child { justify-content: center; min-width: 30px; }
+.bi-tabs button:hover, .bi-filters button:hover, .bi-info button:hover { color: white; }
+.bi-filters { min-height: 43px; padding: 2px 6px 0; font-size: 15px; color: #91a2ab; }
+.bi-filters button { min-height: 36px; }
+.bi-filters button[aria-pressed=true] { color: var(--green); }
+.bi-feed {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #555 transparent;
+  scrollbar-width: thin;
+  padding: 0 5px 10px 0;
+}
+.bi-ticket, .bi-result, .bi-draft, .bi-rates-panel {
+  border-radius: 8px;
+  background: #2d3437;
+  margin: 0 0 5px;
+  padding: 6px;
+}
+.bi-ticket, .bi-slots, .bi-result { font: 700 17px/1 'Bingo Numbers', 'Noto Sans Ethiopic', sans-serif; }
+.bi-ticket > div:first-child, .bi-draft > div:first-child {
+  height: 22px;
+  justify-content: flex-start;
+  color: #8ebba7;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+.bi-ticket img { width: 21px; height: 21px; }
+.bi-ticket :is(button,a) {
+  margin-left: auto;
+  color: var(--green);
+  font: 700 13px 'DM Sans', sans-serif;
+  padding: 4px;
+}
+.bi-ticket button { color: #ffd381; }
+.bi-slots {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 3px;
+}
+.bi-slots span, .bi-result b {
+  display: grid;
+  place-items: center;
+  background: #202629;
+  border-radius: 3px;
+  height: 34px;
+}
+.bi-slots span:not(:empty), .bi-result b { background: #39464c; }
+.bi-slots span.bi-hit { background: #549e70; }
+.bi-ticket footer {
+  display: flex;
+  gap: 4px;
+  margin-top: 5px;
+}
+.bi-ticket footer span {
+  flex: 1;
+  background: #202629;
+  padding: 6px;
+  border-radius: 3px;
+}
+.bi-ticket footer span + span { text-align: right; }
+.bi-wait { color: #ffd11b; }
+.bi-paid { color: var(--green); }
+.bi-draft, .bi-rates-panel { padding: 14px 10px; }
+.bi-draft strong { margin-left: auto; font-size: 14px; }
+.bi-draft > div:first-child { margin-bottom: 12px; color: var(--green); font-weight: 700; }
+.bi-draft p, .bi-empty, .bi-rates-panel p { font-size: 14px; line-height: 1.55; color: #c1cdcf; margin: 12px 4px 2px; }
+.bi-empty { margin: 30px auto; text-align: center; max-width: 230px; }
+.bi-rates { margin: 12px 0 0; }
+.bi-rates > * { padding: 5px 8px; font: 500 14px 'DM Sans', sans-serif; }
+.bi-rates > header { color: var(--muted); background: #202629; }
+.bi-rates b, .bi-round-summary b { color: var(--green); }
+.bi-rates-panel h2 { font-size: 18px; }
+.bi-round-summary { margin-bottom: 12px; font-size: 14px; }
+.bi-sizes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 8px; }
+.bi-sizes button { min-height: 33px; background: #202629; border-radius: 5px; }
+.bi-sizes button[aria-pressed=true] { color: #10241b; background: var(--green); }
+.bi-result header { padding: 6px 2px 10px; }
+.bi-result a { color: var(--green); font: 600 14px 'DM Sans', sans-serif; }
+.bi-result > div { display: grid; grid-template-columns: repeat(10,1fr); gap: 3px; }
+.bi-filters[hidden] + .bi-feed { margin-top: 8px; }
+.bi-hash { font-size: 12px; display: block; overflow-wrap: anywhere; color: var(--mint); }
+
+.bi-game { min-height: calc(100dvh - var(--bar)); }
+.bi-caller {
+  position: relative;
+  overflow: hidden;
+  height: clamp(152px, min(46cqw, 32.3dvh), 278px);
+  background: url('/art/bingo/caller.webp') center / 100% 100% no-repeat;
+}
+.bi-caller h1 {
+  position: absolute;
+  left: 3.2%;
+  top: 10%;
+  font: italic 800 clamp(20px, 4cqw, 25px) 'Barlow Condensed','Noto Sans Ethiopic',sans-serif;
+  letter-spacing: .04em;
+  color: var(--green);
+  text-transform: uppercase;
+}
+.bi-ball {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: url('/art/bingo/ball.webp') center / contain no-repeat;
+  font: 700 clamp(14px, 3.94cqw, 24px)/1 'Bingo Numbers',sans-serif;
+  color: #f0f1f2;
+}
+.bi-caller > .bi-ball {
+  position: absolute;
+  inset: 2.2% 0 auto;
+  margin-inline: auto;
+  width: min(15cqw, 10.5dvh);
+  font-size: min(9.9cqw, 6.9dvh);
+  text-shadow: 0 1px 4px #0004;
+}
+.bi-counter {
+  position: absolute;
+  right: 3%;
+  top: 21%;
+  font: 700 clamp(14px, 4.05cqw, 25px)/1 'DSEG7',sans-serif;
+}
+.bi-counter span { font-family: 'DM Sans',sans-serif; margin: 0 .45em; color: #20da85; }
+.bi-trail {
+  position: absolute;
+  top: 46%;
+  left: 1%;
+  right: 1%;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  justify-items: center;
+  row-gap: min(2.4cqw, 1.55dvh);
+}
+.bi-trail .bi-ball { width: min(6cqw, 4.3dvh); }
+.bi-prompt {
+  position: absolute;
+  top: 46%;
+  width: 100%;
+  text-align: center;
+  display: grid;
+  gap: min(1.5dvh, 10px);
+  color: #e6f7ee;
+}
+.bi-prompt strong { font-size: clamp(20px, 4cqw, 25px); }
+.bi-prompt span { font-size: 16px; color: #b7c6c6; }
+.bi-board {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: min(.46cqw, 3px) 2.7%;
+  padding-inline: 1.3%;
+}
+.bi-board button {
+  color: #b4b2b2;
+  border-radius: 4px;
+  height: clamp(32px, min(7.24cqw, 5.1dvh), 45px);
+  background: var(--tile);
+  box-shadow: inset 0 -9px 12px #1d212550;
+  font: 700 clamp(18px, 5.2cqw, 32px)/1 'Bingo Numbers',sans-serif;
+}
+.bi-board button:hover:enabled { background-color: #45535a; color: white; }
+.bi-board button:disabled { opacity: .69; }
+.bi-board .bi-owned { box-shadow: inset 0 0 0 2px var(--green); }
+.bi-board .bi-called { color: #c3ece6; background-color: #275351; }
+.bi-board .bi-owned.bi-called, .bi-board .bi-current { background-color: #57bc8b; color: #0c211b; }
+.bi-board button[aria-pressed=true], .bi-board button[aria-pressed=true]:hover { color: #15251c; background-color: #88e4af; }
+.bi-controls {
+  display: grid;
+  grid-template-columns: 1.1fr .66fr 1.18fr 1.4fr;
+  gap: 8px;
+  padding: clamp(10px, 2.1dvh, 18px) 1.3% 0;
+}
+.bi-controls button, .bi-stake { background: #333e43; min-height: 44px; border-radius: 7px; }
+.bi-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: clamp(13px, 2.66cqw, 16px);
+  font-weight: 650;
+}
+.bi-controls button:hover:enabled { filter: brightness(1.2); }
+.bi-controls [data-place] { background: var(--green); color: #09281a; font-weight: 800; }
+.bi-controls [data-place]:disabled { opacity: .7; }
+.bi-stake { display: grid; grid-template-columns: 26% 48% 26%; align-items: center; }
+.bi-stake button { color: var(--green); font-size: 21px; }
+.bi-stake input {
+  background: #202729;
+  border: none;
+  color: #fff;
+  border-radius: 4px;
+  height: 32px;
+  padding: 0;
+  min-width: 0;
+  font-weight: 700;
+  font-size: 16px;
+  text-align: center;
+  appearance: textfield;
+}
+.bi-stake input::-webkit-inner-spin-button, .bi-stake input::-webkit-outer-spin-button { appearance: none; }
+.bi-info { padding-inline: 2%; font-size: 13px; color: #b9c6cb; text-align: center; min-height: 42px; gap: 10px; }
+.bi-info button { min-height: 40px; color: var(--green); font-weight: 600; flex-shrink: 0; }
+.bi-info .ico { margin-right: 3px; }
+.bi-error { color: #ffb1a5; }
+.bi-notice { font-size: 12px; text-align: center; color: #a1acad; padding-bottom: 5px; }
+
+@media (max-width: 1375px) {
+  .bi-layout { gap: 8px; }
+  .bi-tabs .ico { width: 19px; }
+  .bi-side, .bi-chat { border-radius: 16px; }
+}
+@media (max-width: 1079px) {
+  .bi-layout { max-width: 956px; grid-template-columns: minmax(294px, 343fr) minmax(0, 606fr); }
+  .bi-layout .bi-chat { grid-column: 1 / -1; height: 410px; margin: 0 0 10px; }
+  .bi-hall { background-size: cover; }
+  .bi-side { height: auto; min-height: 0; margin-top: 0; }
+  .bi-feed { flex: 1 1 0; min-height: 0; }
+  .bi-game { min-height: 0; }
+}
+@media (max-width: 780px) {
+  .bi-layout { grid-template-columns: 1fr; max-width: 606px; }
+  .bi-game { grid-row: 1; }
+  .bi-side { min-height: 350px; max-height: 480px; }
+  .bi-side .bi-feed { flex: 1 1 auto; }
+  .bi-hall { background-image: none; }
+  .bi-loading { background: #1c2021 url('/art/bingo/hall.webp') bottom / 100% auto no-repeat; }
+}
+@media (max-width: 655px) {
+  .game-bingo { --bar: 50px; }
+  .bi-layout { gap: 8px; }
+  .bi-board { gap: 4px; padding-inline: 7px; }
+  .bi-board button { height: clamp(34px, 9.8cqw, 48px); font-size: clamp(17px, 5.7cqw, 25px); }
+  .bi-side, .bi-layout .bi-chat { border-radius: 12px; }
+}
+@media (max-width: 500px) {
+  .bi-controls { grid-template-columns: 1.2fr 1fr; padding-inline: 7px; gap: 6px; }
+  .bi-controls button { font-size: 15px; }
+  .bi-controls button[data-change] { font-size: 20px; }
+  .bi-trail .bi-ball { width: 7.3cqw; font-size: 4.6cqw; }
+  .bi-info { font-size: 12px; padding-inline: 10px; gap: 5px; }
+  .bi-info button { white-space: nowrap; }
+  .bi-info button .ico { margin: 0; }
+  .bi-notice { padding-bottom: 10px; }
+  .bi-loading { font-size: 18px; }
+}
+@media (max-width: 359px) {
+  .bi-board { gap: 3px; }
+  .bi-info .ico { display: none; }
+  .bi-filters { font-size: 14px; }
+  .bi-tabs { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bi-layout * { transition: none; }
+}
+.bi-chart {
+  width: 21px;
+  height: 21px;
+  mask: url('/art/bingo/graph-up.svg') center / contain no-repeat;
+  background: currentColor;
+}
+.bi-progress {
+  height: 6px;
+  flex-shrink: 0;
+  width: calc(100% - 12px);
+  margin: 4px 6px 0;
+  border: none;
+  border-radius: 3px;
+  background: #292e2f;
+  color: #436d56;
+  overflow: hidden;
+}
+.bi-progress::-webkit-progress-bar { background: #292e2f; }
+.bi-progress::-webkit-progress-value { background: #436d56; border-radius: 3px; }
+.bi-progress::-moz-progress-bar { background: #436d56; }
+.bi-board :is(.bi-more, .bi-less) { position: relative; }
+.bi-game .bi-more::before, .bi-game .bi-less::before,
+.bi-rates-panel .bi-more::before, .bi-rates-panel .bi-less::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background-color: #ff625f;
+  mask: url('/art/bingo/circle-fill.svg') center / contain no-repeat;
+}
+.bi-game .bi-less::before, .bi-rates-panel .bi-less::before { background-color: #8bddff; }
+.bi-rates-panel :is(.bi-more, .bi-less)::before { margin-right: 8px; }
+.bi-board :is(.bi-more, .bi-less)::before {
+  width: clamp(4px, 1.15cqw, 7px);
+  height: clamp(4px, 1.15cqw, 7px);
+  position: absolute;
+  top: 2px;
+  left: 2px;
+}

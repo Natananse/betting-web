@@ -399,6 +399,11 @@ async function render() {
     setRecent(id)
     content.innerHTML = '<div class="panel muted">' + d.loading + '</div>'
     try {
+      if (id === 'bingo') {
+        const { mountBingo } = await import('./bingo')
+        if (renderId === token) gameCleanup = mountBingo(app, clockURL('/ws/bingo'), showDialog)
+        return
+      }
       if (id === 'skybound') {
         const { mountSkybound } = await import('./skybound')
         if (renderId === token) gameCleanup = mountSkybound(app, clockURL('/ws/skybound'), showDialog)
