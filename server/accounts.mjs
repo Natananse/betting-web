@@ -16,6 +16,7 @@ const GAME_IDS = new Set([
   'keno',
   'slots',
   'burning-classics',
+  'buffalo',
   'roulette',
   'blackjack',
   'limbo',

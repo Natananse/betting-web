@@ -15,6 +15,7 @@ const optionsFor = {
   keno: ['picks'],
   slots: [],
   'burning-classics': [],
+  buffalo: [],
   roulette: ['type', 'numbers', 'index'],
   blackjack: [],
   limbo: ['target'],
