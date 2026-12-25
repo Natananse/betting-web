@@ -32,7 +32,7 @@ const previews: LobbyTile[] = [
   preview('multi-hot-5-wild-ways', 'Multi Hot 5 : Wild Ways', ['hot', 'popular', 'popular-slots', 'slots']),
   preview('classic-keno', 'Classic Keno', ['hot', 'keno-and-spin'], 'keno'),
   preview('gold-gold-gold', 'Gold Gold Gold', ['hot', 'slots', 'booming-games']),
-  preview('fast-keno', 'Fast Keno', ['hot', 'popular', 'keno-and-spin'], 'keno'),
+  preview('fast-keno', 'Fast Keno', ['hot', 'popular', 'keno-and-spin'], 'bingo'),
   preview('multi-hot-keno', 'Multi Hot Keno', ['hot', 'slots']),
   preview('jet-x', 'Jet-X', ['hot', 'popular', 'crash-games'], 'crash'),
   preview('abysnia-fortune', 'Abysnia Fortune', ['hot', 'slots']),
@@ -47,7 +47,6 @@ const previews: LobbyTile[] = [
   preview('fruit-rush', 'Fruit Rush', ['hot', 'popular-slots', 'slots']),
   preview('roulette', 'Roulette', ['hot'], 'roulette'),
   preview('fish-road', 'Fish Road', ['hot', 'popular', 'crash-games', 'inout']),
-  preview('bingo', 'Bingo', ['hot', 'popular']),
   preview('chicken-coin-5', 'Chicken Coin 5', ['hot', 'popular', 'popular-slots', 'slots', 'inout', 'new']),
   preview('aviator', 'Aviator', ['popular', 'crash-games'], 'skybound'),
   preview('mines', 'Mines', ['popular', 'crash-games', 'new'], 'mines'),
@@ -56,7 +55,6 @@ const previews: LobbyTile[] = [
   preview('habesha-fortune-5', 'Habesha Fortune 5', ['popular', 'slots']),
   preview('chicken-coin', 'Chicken Coin', ['popular', 'popular-slots', 'slots', 'new']),
   preview('2021-hit-slot', '2021 Hit Slot', ['popular', 'popular-slots', 'slots', 'endorphina']),
-  preview('buffalo-hold-and-win-extreme', 'Buffalo Hold And Win Extreme', ['popular', 'slots', 'booming-games']),
   preview('shining-crown', 'Shining Crown', ['popular', 'popular-slots', 'slots']),
   preview('sizzling-blaze', 'Sizzling Blaze', ['popular', 'popular-slots', 'slots']),
   preview('enkutatash', 'እንቁጣጣሽ', ['popular', 'popular-slots', 'slots', 'new', 'originals']),
@@ -87,7 +85,8 @@ const localTiles: LobbyTile[] = games.map(game => {
   if (game.id === 'crash') categories.push('crash-games')
   if (featuredIds.includes(game.id)) categories.push('crash-games', 'hot', 'new')
   if (game.id === 'keno' || game.id === 'wheel') categories.push('keno-and-spin')
-  if (game.id === 'burning-classics') categories.push('hot', 'new', 'popular', 'popular-slots')
+  if (game.id === 'bingo') categories.push('hot', 'popular', 'keno-and-spin', 'new')
+  if (game.id === 'burning-classics' || game.id === 'buffalo') categories.push('hot', 'new', 'popular', 'popular-slots')
   if (game.id === 'plinko') categories.push('plinko')
   if (game.type === 'reels') categories.push('slots')
   return {
@@ -96,9 +95,12 @@ const localTiles: LobbyTile[] = games.map(game => {
   }
 })
 
+const buffalo = localTiles.find(tile => tile.launchId === 'buffalo')!
+const bingo = localTiles.find(tile => tile.launchId === 'bingo')!
 const fruit = localTiles.find(tile => tile.launchId === 'burning-classics')!
 const featured = featuredIds.map(id => localTiles.find(tile => tile.launchId === id)!)
-export const lobbyCatalog: LobbyTile[] = [...featured, fruit, ...previews, ...localTiles.filter(tile => !featured.includes(tile) && tile !== fruit)]
+const headliners = [...featured, fruit, bingo, buffalo]
+export const lobbyCatalog: LobbyTile[] = [...headliners, ...previews, ...localTiles.filter(tile => !headliners.includes(tile))]
 const byId = new Map(previews.map(tile => [tile.id, tile]))
 
 function getPreview(id: string): LobbyTile {
@@ -108,14 +110,14 @@ function getPreview(id: string): LobbyTile {
 }
 
 export const hotRows: LobbyTile[][] = [
-  [...featured, fruit, ...['multi-hot-megawin', 'multi-hot-5-wild-ways', 'gold-gold-gold', 'multi-hot-keno', 'abysnia-fortune', '3-royal-bags', 'mini-roulette', 'gold-gold-gold-5000', 'fruit-rush', 'fish-road', 'multi-hot-fruity'].map(getPreview)],
-  ['multi-hot-strike', 'classic-keno', 'fast-keno', 'jet-x', 'aztec-gems', 'foxy-hot-20', 'plinko', 'chicken-road-2', 'roulette', 'bingo', 'chicken-coin-5'].map(getPreview),
+  [...headliners, ...['multi-hot-megawin', 'multi-hot-5-wild-ways', 'gold-gold-gold', 'multi-hot-keno', 'abysnia-fortune', '3-royal-bags', 'mini-roulette', 'gold-gold-gold-5000', 'fruit-rush', 'fish-road', 'multi-hot-fruity'].map(getPreview)],
+  ['multi-hot-strike', 'classic-keno', 'fast-keno', 'jet-x', 'aztec-gems', 'foxy-hot-20', 'plinko', 'chicken-road-2', 'roulette', 'chicken-coin-5'].map(getPreview),
 ]
 
 export const popularRows: LobbyTile[][] = [
   ['aviator', 'winning-clover-5', 'chicken-road-2', 'chicken-coin', '2021-hit-slot', 'mines', 'enkutatash'].map(getPreview),
   ['fast-keno', 'foxy-hot-20', 'aztec-gems', 'jet-x', 'gold-gold-gold-5000', 'shining-crown', 'fish-road'].map(getPreview),
-  [fruit, ...['jetx-2', 'multi-hot-5-wild-ways', 'habesha-fortune-5', 'buffalo-hold-and-win-extreme', 'sizzling-blaze'].map(getPreview)],
+  [bingo, fruit, buffalo, ...['jetx-2', 'multi-hot-5-wild-ways', 'habesha-fortune-5', 'sizzling-blaze'].map(getPreview)],
 ]
 
 export const crashRows: LobbyTile[][] = [
