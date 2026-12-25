@@ -103,6 +103,8 @@ export const mountPanel: Mount = async (content, path, id, render) => {
   }
   const feedback = '<div class="feedback" data-feedback role="status"></div>'
   function proofLink(row: Row) {
+    if (row.game === 'bingo')
+      return '<a href="#/verify/bingo-' + esc(row.roundId) + '">' + d.check + ' ↗</a>'
     const shared = row.game === 'skybound'
     const key = shared ? 'skybound-' + row.flightId : row.id
     const label = shared ? t('Flight', 'በረራ') + ' #' + esc(row.flightId) : d.check
@@ -362,6 +364,22 @@ export const mountPanel: Mount = async (content, path, id, render) => {
               ),
             )
           : '')
+      return
+    }
+    if (/^bingo-\d+$/.test(roundId)) {
+      const { verifyDraw } = await import('./bingo/room')
+      const id = Number(roundId.slice(6))
+      const result = await api('/bingo/' + id)
+      const saved = localStorage.getItem('eat.commit.' + roundId)
+      const valid = result.id === id && await verifyDraw(result, saved ?? result.hash)
+      body.innerHTML = section(
+        valid ? '<span class="valid">' + icon('shield') + ' ' + d.verified + '</span>' : d.failed,
+        info([
+          [d.game, game('bingo')], [d.round, roundId],
+          [d.result, result.draw.join(' · ')], [d.hash, result.hash], [d.seed, result.seed],
+          [t('Local commitment', 'የአካባቢ የቅድሚያ ሃሽ'), saved ?? t('Unavailable on this device', 'በዚህ መሣሪያ ላይ አልተገኘም')],
+        ]) + '<a href="#/game/bingo" class="sub-btn">' + game('bingo') + ' ↗</a>',
+      )
       return
     }
     if (/^skybound-\d+$/.test(roundId)) {

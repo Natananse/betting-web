@@ -1,6 +1,9 @@
 import type { Lang } from '../shell'
 
 const messages: Record<string, string> = {
+  'Betting is closed for this draw': 'ለዚህ ዙር ውርርድ ተዘግቷል።',
+  'You can have up to 5 tickets per draw': 'በአንድ ዙር እስከ 5 ትኬቶች ይፈቀዳሉ።',
+  'Ticket not found': 'ትኬቱ አልተገኘም።',
   'Invalid request fields.': 'የላኩት መረጃ ትክክል አይደለም።',
   'Enter a valid phone number or email.': 'ትክክለኛ የስልክ ቁጥር ወይም ኢሜይል ያስገቡ።',
   'Enter a valid email address.': 'ትክክለኛ የኢሜይል አድራሻ ያስገቡ።',
